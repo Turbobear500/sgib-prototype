@@ -255,7 +255,7 @@
 
     let unitPrice = isPriceOnRequest ? 0 : (baseUnit + sizeStepAdd);
     if (urgentEffective && !isPriceOnRequest) {
-      unitPrice = Math.round(unitPrice * 1.3 / 100) * 100;
+      unitPrice = Math.round(unitPrice * 1.3);
     }
     const orderExtra = f.orderExtra || 0;
     const totalPrice = isPriceOnRequest ? 0 : (unitPrice * qty + orderExtra);

@@ -1505,7 +1505,7 @@
       const urgentAllowed = Boolean(p.supportsUrgent && (!finish || finish.urgentAllowed) && (!usesRal || pdpState.ralId !== 'custom'));
       const urgentEffective = Boolean(pdpState.urgent && urgentAllowed);
       if (urgentEffective && !isPriceOnRequest) {
-        basePrice = Math.round(basePrice * 1.3 / 100) * 100;
+        basePrice = Math.round(basePrice * 1.3);
       }
 
       const isCustomRal = usesRal && pdpState.ralId === 'custom';
