@@ -94,11 +94,136 @@
     reviewMode: loadStorage('sgib_review_mode', false),
     cartOpen: false,
     mobileNavOpen: false,
+    lightboxOpen: false,
+    lightboxSlides: [],
+    lightboxIdx: 0,
+    lightboxZoom: false,
     lastFocusEl: null,
     homeFilter: 'all',
     homeV3Ral: 'ral9005',
-    cardSwatches: { v3: 'ral9005', 'stolik-2': 'ral3020' }
+    cardSwatches: { v3: 'ral9005', 'stolik-2': 'ral3020' },
+    catalogControls: { query: '', stainless: false, inStock: false, has3d: false, sort: 'default' }
   };
+
+  function swapImgSmooth(img, newSrc, newAlt) {
+    if (!img || !newSrc) return;
+    if (img.getAttribute('src') === newSrc) {
+      if (newAlt) img.alt = newAlt;
+      return;
+    }
+    img.classList.add('is-swapping');
+    img.src = newSrc;
+    if (newAlt) img.alt = newAlt;
+    const clear = () => img.classList.remove('is-swapping');
+    if (img.complete) requestAnimationFrame(clear);
+    else {
+      img.addEventListener('load', clear, { once: true });
+      img.addEventListener('error', clear, { once: true });
+      setTimeout(clear, 220);
+    }
+  }
+
+  function renderLightboxView() {
+    const modal = document.getElementById('lightboxModal');
+    if (!modal || !state.lightboxOpen) return;
+    const slides = state.lightboxSlides || [];
+    const total = slides.length || 1;
+    const cur = slides[state.lightboxIdx] || { src: '', caption: '' };
+    modal.innerHTML = `
+      <div class="lightbox__bar">
+        <span class="lightbox__counter tabular">${state.lightboxIdx + 1} / ${total}</span>
+        <div class="lightbox__actions">
+          <button type="button" class="lightbox__btn ${state.lightboxZoom ? 'is-active' : ''}" id="lbZoomBtn" aria-label="Увеличить масштаб 2×" aria-pressed="${state.lightboxZoom}">
+            ${state.lightboxZoom ? '1× Обычный' : '2× Лупа'}
+          </button>
+          <button type="button" class="lightbox__btn" id="lbCloseBtn" aria-label="Закрыть просмотр">×</button>
+        </div>
+      </div>
+      <div class="lightbox__stage" id="lbStage">
+        ${total > 1 ? '<button type="button" class="lightbox__nav lightbox__nav--prev" id="lbPrevBtn" aria-label="Предыдущее фото">‹</button>' : ''}
+        <div class="lightbox__img-wrap">
+          <img src="${esc(cur.src)}" alt="${esc(cur.caption)}" class="lightbox__img ${state.lightboxZoom ? 'is-zoomed' : ''}" id="lbMainImg">
+        </div>
+        ${total > 1 ? '<button type="button" class="lightbox__nav lightbox__nav--next" id="lbNextBtn" aria-label="Следующее фото">›</button>' : ''}
+      </div>
+      <div class="lightbox__caption">${esc(cur.caption || '')}</div>
+    `;
+
+    const closeBtn = modal.querySelector('#lbCloseBtn');
+    const zoomBtn = modal.querySelector('#lbZoomBtn');
+    const prevBtn = modal.querySelector('#lbPrevBtn');
+    const nextBtn = modal.querySelector('#lbNextBtn');
+    const imgEl = modal.querySelector('#lbMainImg');
+    const stageEl = modal.querySelector('#lbStage');
+
+    if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
+    if (zoomBtn) zoomBtn.addEventListener('click', () => {
+      state.lightboxZoom = !state.lightboxZoom;
+      renderLightboxView();
+    });
+    if (imgEl) imgEl.addEventListener('click', e => {
+      e.stopPropagation();
+      state.lightboxZoom = !state.lightboxZoom;
+      renderLightboxView();
+    });
+    if (stageEl) {
+      stageEl.addEventListener('click', e => {
+        if (e.target === stageEl) closeLightbox();
+      });
+      let touchX = null;
+      stageEl.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+      stageEl.addEventListener('touchend', e => {
+        if (touchX === null || total <= 1) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        touchX = null;
+        if (Math.abs(dx) > 45) {
+          stepLightbox(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+    }
+    if (prevBtn) prevBtn.addEventListener('click', e => { e.stopPropagation(); stepLightbox(-1); });
+    if (nextBtn) nextBtn.addEventListener('click', e => { e.stopPropagation(); stepLightbox(1); });
+  }
+
+  function stepLightbox(dir) {
+    const total = state.lightboxSlides.length;
+    if (total <= 1) return;
+    state.lightboxIdx = (state.lightboxIdx + dir + total) % total;
+    state.lightboxZoom = false;
+    renderLightboxView();
+  }
+
+  function openLightbox(slides, startIdx) {
+    if (!slides || !slides.length) return;
+    const modal = document.getElementById('lightboxModal');
+    if (!modal) return;
+    state.lastFocusEl = document.activeElement;
+    state.lightboxSlides = slides;
+    state.lightboxIdx = Math.max(0, Math.min(slides.length - 1, startIdx || 0));
+    state.lightboxZoom = false;
+    state.lightboxOpen = true;
+    renderLightboxView();
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('no-scroll');
+    const closeBtn = modal.querySelector('#lbCloseBtn');
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeLightbox() {
+    const modal = document.getElementById('lightboxModal');
+    if (!modal || !state.lightboxOpen) return;
+    state.lightboxOpen = false;
+    state.lightboxZoom = false;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    if (!state.cartOpen && !state.mobileNavOpen) {
+      document.body.classList.remove('no-scroll');
+    }
+    if (state.lastFocusEl && typeof state.lastFocusEl.focus === 'function') {
+      try { state.lastFocusEl.focus(); } catch (_) {}
+    }
+  }
 
   function getCategoryStats(catId) {
     const list = DATA.products.filter(p => p.category === catId);
@@ -281,10 +406,89 @@
         </div>
       </div>
       <button type="submit" form="cartOrderForm" class="btn btn--primary btn--block">Отправить заявку менеджеру</button>
+      <button type="button" id="cartExportQuoteBtn" class="btn btn--outline btn--sm btn--block">Смета для клиента / дизайнера (PDF / печать)</button>
       <div style="font-size:11px; color:var(--ink-muted); line-height:1.4;">
         Без списания до проверки размеров, цвета и срока. Затем высылается ссылка СБП/карта или счёт на <strong>ИП Бельчевскую М.Ю.</strong>
       </div>
     `;
+    const quoteBtn = foot.querySelector('#cartExportQuoteBtn');
+    if (quoteBtn) quoteBtn.addEventListener('click', exportCartQuotePdf);
+  }
+
+  function exportCartQuotePdf() {
+    if (!state.cart.length) return;
+    const t = calcCartTotals();
+    const d = state.cartDraft;
+    const rows = state.cart.map((it, idx) => {
+      const q = Math.round(Number(it.qty)) || 1;
+      const sum = it.priceOnRequest ? 'По запросу' : fmt((Number(it.price) || 0) * q);
+      const unit = it.priceOnRequest ? 'По запросу' : fmt(it.price);
+      return `<tr>
+        <td>${idx + 1}</td>
+        <td><strong>${esc(it.name)}</strong><br><span style="color:#62625f;font-size:8.5pt;">Арт. ${esc(it.sku)}${(it.options || []).length ? ' · ' + it.options.map(esc).join(' · ') : ''}</span></td>
+        <td style="text-align:center;">${q}</td>
+        <td style="text-align:right;white-space:nowrap;">${unit}</td>
+        <td style="text-align:right;white-space:nowrap;font-weight:700;">${sum}</td>
+      </tr>`;
+    }).join('');
+    const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>SGIB — Коммерческая смета заказа</title>
+      <style>
+        @page{size:A4;margin:14mm;}
+        *{box-sizing:border-box;} body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0;font-size:9.5pt;line-height:1.42;}
+        .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:16px;}
+        .brand{display:flex;align-items:center;gap:12px;} .brand svg{height:24px;}
+        h1{margin:0 0 6px;font-size:18pt;} .sub{color:#484846;margin:0 0 16px;}
+        table{width:100%;border-collapse:collapse;margin-bottom:16px;}
+        th{text-align:left;padding:7px 8px;border-bottom:1.5px solid #111;background:#f4f4f2;font-size:8.5pt;text-transform:uppercase;}
+        td{padding:8px;border-bottom:1px solid #dcdcd7;vertical-align:top;}
+        .tot{margin-left:auto;width:320px;border:1px solid #111;padding:12px 14px;background:#fafaf8;}
+        .tot-row{display:flex;justify-content:space-between;margin-bottom:6px;}
+        .tot-final{border-top:1.5px solid #111;padding-top:8px;margin-top:8px;font-size:13pt;font-weight:700;}
+        .ft{margin-top:24px;padding-top:8px;border-top:1px solid #dcdcd7;display:flex;justify-content:space-between;font-size:8.3pt;color:#62625f;}
+      </style></head><body>
+      <div class="hd">
+        <div class="brand">
+          <svg viewBox="0 0 132 68" fill="none" stroke="#111" stroke-width="2.8" stroke-linecap="square" stroke-linejoin="miter"><path d="M56 8 H8 V34 H96 A16 16 0 0 1 96 66 H84 A28 28 0 0 1 56 38 V34 A26 26 0 0 1 82 8 H124"/></svg>
+          <strong>SGIB · Спецификация и смета проекта</strong>
+        </div>
+        <div>Дата: ${new Date().toLocaleDateString('ru-RU')}</div>
+      </div>
+      <h1>Смета изделий SGIB</h1>
+      <p class="sub">${d.name ? 'Получатель / проект: ' + esc(d.name) + (d.city ? ' (' + esc(d.city) + ')' : '') : 'Предварительный расчёт без учёта доставки (СДЭК / ПЭК / Яндекс)'}</p>
+      <table>
+        <thead><tr><th>№</th><th>Изделие и параметры</th><th style="text-align:center;">Кол-во</th><th style="text-align:right;">Цена</th><th style="text-align:right;">Сумма</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="tot">
+        <div class="tot-row"><span>Изделия:</span><strong>${fmt(t.itemsSum)}</strong></div>
+        ${t.extraSum ? `<div class="tot-row"><span>Закупка порошка RAL K7:</span><strong>от +${fmt(t.extraSum)}</strong></div>` : ''}
+        ${d.isDesigner && t.designerBonus > 0 ? `<div class="tot-row" style="color:#1b542a;"><span>Дизайнерский бонус 10%:</span><strong>−${fmt(t.designerBonus)}</strong></div>` : ''}
+        <div class="tot-row tot-final"><span>Итого:</span><span>${t.hasOnRequest && t.finalTotal === 0 ? 'По запросу' : fmt(t.finalTotal)}</span></div>
+      </div>
+      <div class="ft">
+        <span>${esc(DATA.brand.legalName)} · ИНН ${DATA.brand.inn} · ОГРНИП ${DATA.brand.ogrnip}</span>
+        <span>${esc(DATA.brand.phoneDisplay)} · ${esc(DATA.brand.email)}</span>
+      </div>
+      </body></html>`;
+    window.__SGIB_LAST_QUOTE_HTML = html;
+    let frame = document.getElementById('sgibPrintFrame');
+    if (!frame) {
+      frame = document.createElement('iframe');
+      frame.id = 'sgibPrintFrame';
+      frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+      document.body.appendChild(frame);
+    }
+    const doc = frame.contentWindow.document;
+    doc.open();
+    doc.write(html);
+    doc.close();
+    setTimeout(() => {
+      try {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+      } catch (_) {}
+    }, 120);
+    showToast('Смета подготовлена — сохраните как PDF в окне печати');
   }
 
   function renderCartItemsList() {
@@ -521,7 +725,7 @@
         <a href="#/product/${p.id}" class="prod-card__media">
           <img class="img-main" src="${mainImg}" alt="${esc(p.seoTitle)}${hasInteractiveSwatches ? ' — ' + esc(activeObj.name) : ''}" loading="lazy">
           ${!hasInteractiveSwatches && p.hoverImg ? `<img class="img-hover" src="${p.hoverImg}" alt="${esc(p.hoverAlt || p.shortTitle)}" loading="lazy">` : ''}
-          ${p.badge ? `<span class="prod-card__tag ${p.badgeType === 'red' ? 'prod-card__tag--red' : p.badgeType === 'dark' ? 'prod-card__tag--dark' : ''}">${esc(p.badge)}</span>` : ''}
+          ${p.badge ? `<span class="prod-card__tag ${p.badgeType === 'red' ? 'prod-card__tag--red' : p.badgeType === 'dark' ? 'prod-card__tag--dark' : p.badgeType === 'stock' ? 'prod-card__tag--stock' : ''}">${esc(p.badge)}</span>` : ''}
         </a>
         <div class="prod-card__info">
           <div class="prod-card__top">
@@ -581,8 +785,7 @@
         });
         const img = card.querySelector('.img-main');
         if (img) {
-          img.src = p.colorImages[ralId];
-          img.alt = `${p.seoTitle} — ${r ? r.name : ''}`;
+          swapImgSmooth(img, p.colorImages[ralId], `${p.seoTitle} — ${r ? r.name : ''}`);
         }
       });
     });
@@ -1193,13 +1396,33 @@
     `;
   }
 
+  function filterAndSortCatalog(baseItems) {
+    const c = state.catalogControls;
+    const q = (c.query || '').trim().toLowerCase();
+    let res = baseItems.filter(p => {
+      if (q) {
+        const hay = `${p.shortTitle} ${p.seoTitle} ${p.sku} ${p.material} ${p.summary || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      if (c.stainless && !/нержав|aisi\s*304/i.test(p.material || '')) return false;
+      if (c.inStock && !p.inStock) return false;
+      if (c.has3d && !p.model3d) return false;
+      return true;
+    });
+    if (c.sort === 'price_asc') res = res.slice().sort((a, b) => a.price - b.price);
+    else if (c.sort === 'price_desc') res = res.slice().sort((a, b) => b.price - a.price);
+    return res;
+  }
+
   function viewCatalog(catId) {
     if (catId && !DATA.categories.some(c => c.id === catId)) {
       return viewNotFound(`Категория «${catId}» не найдена`);
     }
     const activeCat = catId || 'all';
     const catObj = DATA.categories.find(c => c.id === activeCat);
-    const items = activeCat === 'all' ? DATA.products : DATA.products.filter(p => p.category === activeCat);
+    const baseItems = activeCat === 'all' ? DATA.products : DATA.products.filter(p => p.category === activeCat);
+    const items = filterAndSortCatalog(baseItems);
+    const cc = state.catalogControls;
 
     return `
       <div class="wrap">
@@ -1223,8 +1446,35 @@
               return `<a href="#/catalog/${c.id}" class="filter-tab ${activeCat === c.id ? 'is-active' : ''}">${esc(c.title)} (${st.count})</a>`;
             }).join('')}
           </div>
-          <div class="prod-grid">
-            ${items.map(renderProductCard).join('')}
+          <div class="catalog-toolbar" id="catalogToolbar" data-cat-id="${esc(activeCat)}">
+            <div class="catalog-toolbar__left">
+              <div class="catalog-search">
+                <input type="search" id="catalogSearch" class="catalog-search__input" placeholder="Поиск (В3, Стеллаж, SG-...)" value="${esc(cc.query)}" aria-label="Поиск по каталогу">
+                ${cc.query ? '<button type="button" class="catalog-search__clear" id="catalogSearchClear" aria-label="Очистить поиск">×</button>' : ''}
+              </div>
+              <div class="catalog-chips" role="group" aria-label="Быстрые фильтры каталога">
+                <button type="button" class="chip-toggle ${cc.stainless ? 'is-active' : ''}" data-cat-chip="stainless" aria-pressed="${cc.stainless}">Нержавейка AISI 304</button>
+                <button type="button" class="chip-toggle ${cc.inStock ? 'is-active' : ''}" data-cat-chip="inStock" aria-pressed="${cc.inStock}">В наличии · 2–6 дн.</button>
+                <button type="button" class="chip-toggle ${cc.has3d ? 'is-active' : ''}" data-cat-chip="has3d" aria-pressed="${cc.has3d}">С 3D-моделью</button>
+              </div>
+            </div>
+            <div class="catalog-toolbar__right">
+              <span class="catalog-count tabular" id="catalogCount">Показано: ${items.length} из ${baseItems.length}</span>
+              <select id="catalogSort" class="catalog-sort" aria-label="Сортировка каталога">
+                <option value="default" ${cc.sort === 'default' ? 'selected' : ''}>По популярности</option>
+                <option value="price_asc" ${cc.sort === 'price_asc' ? 'selected' : ''}>Сначала дешевле</option>
+                <option value="price_desc" ${cc.sort === 'price_desc' ? 'selected' : ''}>Сначала дороже</option>
+              </select>
+            </div>
+          </div>
+          <div class="prod-grid" id="catalogProdGrid">
+            ${items.length ? items.map(renderProductCard).join('') : `
+              <div style="grid-column:1/-1; padding:42px 24px; border:1px solid var(--line); background:var(--bg-sheet); text-align:center;">
+                <div style="font-size:17px; font-weight:700; margin-bottom:8px;">По выбранным параметрам ничего не найдено</div>
+                <p style="font-size:14px; color:var(--ink-2); margin:0 0 18px;">Попробуйте снять один из фильтров или очистить строку поиска.</p>
+                <button type="button" class="btn btn--primary" id="catalogResetFilters">Сбросить фильтры</button>
+              </div>
+            `}
           </div>
         </div>
       </section>
@@ -1297,8 +1547,9 @@
     mount.innerHTML = `
       <div class="pdp-grid">
         <div class="pdp-gallery">
-          <div class="pdp-stage" id="pdpStage">
+          <div class="pdp-stage" id="pdpStage" title="Нажмите, чтобы увеличить фото во весь экран">
             <img id="pdpMainImg" src="${esc(pdpState.activeGallerySrc)}" alt="${esc(p.seoTitle)}">
+            <button type="button" class="pdp-zoom-btn" id="pdpZoomBtn" aria-label="Увеличить фото во весь экран">⊕ Увеличить</button>
             <div class="pdp-stage__badge" id="pdpStageBadge">${esc(pdpState.activeCaption)}</div>
             <div id="pdpPipHolder"></div>
           </div>
@@ -1330,6 +1581,7 @@
             <h1 class="pdp-title">${esc(p.seoTitle)}</h1>
             <p style="font-size:14px; color:var(--ink-2); margin:10px 0 0;">${esc(p.summary)}</p>
             <div style="font-size:13px; color:var(--ink-2); margin-top:8px;"><strong>Материал:</strong> ${esc(p.material)}</div>
+            ${p.inStockNote ? `<div style="margin-top:10px;"><span class="stock-pill">${esc(p.inStockNote)}</span></div>` : ''}
           </div>
 
           <div id="pdpDynamicControls" style="display:flex; flex-direction:column; gap:16px;"></div>
@@ -1403,8 +1655,7 @@
       const usesRal = finish ? finish.usesRal : true;
       const ralObj = DATA.ralColors.find(r => r.id === pdpState.ralId) || DATA.ralColors[0];
 
-      mainImgEl.src = pdpState.activeGallerySrc;
-      mainImgEl.alt = `${p.seoTitle} — ${pdpState.activeCaption}`;
+      swapImgSmooth(mainImgEl, pdpState.activeGallerySrc, `${p.seoTitle} — ${pdpState.activeCaption}`);
       mainImgEl.classList.toggle('is-contain', Boolean(pdpState.activeContain));
       badgeEl.textContent = pdpState.activeCaption;
 
@@ -1437,6 +1688,31 @@
       }
       pipEl.innerHTML = pipHtml;
       stageEl.classList.toggle('has-pip', Boolean(pipHtml));
+    }
+
+    // Click on PDP photo or zoom button opens fullscreen Lightbox with full current gallery
+    const openCurrentPdpLightbox = () => {
+      const studioCur = getStudioImageForCurrentState();
+      const slides = p.gallery.map(g => g.isPrimaryStudio
+        ? { src: studioCur.src, caption: studioCur.caption }
+        : { src: g.src, caption: g.caption });
+      let idx = slides.findIndex(s => s.src === pdpState.activeGallerySrc);
+      if (idx < 0) {
+        slides.unshift({ src: pdpState.activeGallerySrc, caption: pdpState.activeCaption });
+        idx = 0;
+      }
+      openLightbox(slides, idx);
+    };
+    stageEl.addEventListener('click', e => {
+      if (e.target.closest('.pip-inset')) return;
+      openCurrentPdpLightbox();
+    });
+    const zoomBtnEl = mount.querySelector('#pdpZoomBtn');
+    if (zoomBtnEl) {
+      zoomBtnEl.addEventListener('click', e => {
+        e.stopPropagation();
+        openCurrentPdpLightbox();
+      });
     }
 
     function renderThumbs() {
@@ -1887,6 +2163,23 @@
             `).join('')}
           </div>
           <div class="review-note">В плане дальнейшего развития — расширение библиотеки 3D и семейств Revit (.rfa) для Полок В3, В1, В2, Стеллажа 2 и Консоли.</div>
+
+          <div class="panels-b2b-card">
+            <div class="panels-b2b-card__body">
+              <div style="font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#b8b8b4;">B2B-направление · Заводское сатинирование</div>
+              <h2 class="h2" style="color:#ffffff; margin:0;">Стеновые панели из нержавеющей стали на заказ</h2>
+              <p style="font-size:14px; color:#d4d4cf; margin:0; line-height:1.55;">
+                Помимо гнутых полок (которые шлифуются вручную после гибки), мы изготавливаем плоские интерьерные стеновые панели, облицовку порталов и фартуков из нержавеющей стали AISI 304 в заводском сатинировании — идеально ровное зерно на больших форматах.
+              </p>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;">
+                <a href="${waLink('Здравствуйте! Интересует расчёт стеновых панелей из нержавеющей стали (заводское сатинирование).')}" target="_blank" rel="noopener noreferrer" class="btn" style="background:#ffffff; color:#111111;">Запросить расчёт панелей</a>
+                <a href="#/pokrytiya" class="btn" style="border:1px solid rgba(255,255,255,0.35); color:#ffffff;">Сравнить фактуры стали</a>
+              </div>
+            </div>
+            <div class="panels-b2b-card__media">
+              <img src="assets/img/satin_clean.webp" alt="Заводское и ручное сатинирование нержавеющей стали для стеновых панелей" loading="lazy">
+            </div>
+          </div>
         </div>
       </section>
     `;
@@ -1952,8 +2245,29 @@
 
       <section class="section section--sheet">
         <div class="wrap">
-          <h2 class="h2" style="margin-bottom:24px;">Нержавеющая сталь без окрашивания: 4 вида обработки</h2>
-          <div class="split-2">
+          <h2 class="h2" style="margin-bottom:14px;">Нержавеющая сталь без окрашивания: 4 вида обработки</h2>
+          <p class="sec-head__sub" style="margin-bottom:20px;">Потяните ползунок влево или вправо, чтобы вживую сравнить ручное направленное сатинирование и равномерное матование стали AISI 304.</p>
+
+          <div class="compare-box" id="satinMatteCompare">
+            <div class="compare-box__head">
+              <strong style="font-size:14px;">Интерактивное сравнение фактур металла</strong>
+              <span style="font-size:12px; color:var(--ink-muted);">← Ручное сатинирование · Матование →</span>
+            </div>
+            <div class="compare-stage">
+              <img src="assets/img/matte_clean.webp" alt="Матование нержавеющей стали AISI 304">
+              <div class="compare-stage__top" id="compareTopLayer">
+                <img src="assets/img/satin_clean.webp" alt="Ручное сатинирование нержавеющей стали AISI 304">
+              </div>
+              <div class="compare-stage__divider" id="compareDivider">
+                <div class="compare-stage__knob" aria-hidden="true">⇄</div>
+              </div>
+              <div class="compare-stage__label compare-stage__label--left">Ручное сатинирование (блеск)</div>
+              <div class="compare-stage__label compare-stage__label--right">Матование (без бликов)</div>
+              <input type="range" min="5" max="95" value="50" id="satinMatteSlider" class="compare-stage__range" aria-label="Сравнение ручного сатинирования и матования нержавеющей стали">
+            </div>
+          </div>
+
+          <div class="split-2" style="margin-top:24px;">
             <div style="display:grid; grid-template-columns:1fr; gap:14px;">
               <figure style="margin:0; border:1px solid var(--line); background:#fff;">
                 <img src="assets/img/satin_clean.webp" alt="Ручное сатинирование нержавеющей стали" style="width:100%; aspect-ratio:4/3; object-fit:cover;">
@@ -2397,8 +2711,7 @@
         const badge = document.getElementById('homeV3Badge');
         const note = document.getElementById('homeV3MetallicNote');
         if (img && v3.colorImages[state.homeV3Ral]) {
-          img.src = v3.colorImages[state.homeV3Ral];
-          img.alt = `Полка В3 в цвете ${r.name}`;
+          swapImgSmooth(img, v3.colorImages[state.homeV3Ral], `Полка В3 в цвете ${r.name}`);
         }
         if (badge) badge.textContent = `${r.code} · ${r.name}`;
         if (note) note.style.display = r.isMetallic ? '' : 'none';
@@ -2429,6 +2742,105 @@
         }
       });
     });
+
+    // Catalog search, quick filter chips & sort (updates ONLY #catalogProdGrid!)
+    const catToolbar = document.getElementById('catalogToolbar');
+    if (catToolbar) {
+      const activeCat = catToolbar.dataset.catId || 'all';
+      const baseItems = activeCat === 'all' ? DATA.products : DATA.products.filter(p => p.category === activeCat);
+      const searchEl = document.getElementById('catalogSearch');
+      const sortEl = document.getElementById('catalogSort');
+      const gridEl = document.getElementById('catalogProdGrid');
+      const countEl = document.getElementById('catalogCount');
+
+      const updateCatalogGrid = () => {
+        const items = filterAndSortCatalog(baseItems);
+        if (countEl) countEl.textContent = `Показано: ${items.length} из ${baseItems.length}`;
+        if (gridEl) {
+          gridEl.innerHTML = items.length ? items.map(renderProductCard).join('') : `
+            <div style="grid-column:1/-1; padding:42px 24px; border:1px solid var(--line); background:var(--bg-sheet); text-align:center;">
+              <div style="font-size:17px; font-weight:700; margin-bottom:8px;">По выбранным параметрам ничего не найдено</div>
+              <p style="font-size:14px; color:var(--ink-2); margin:0 0 18px;">Попробуйте снять один из фильтров или очистить строку поиска.</p>
+              <button type="button" class="btn btn--primary" id="catalogResetFilters">Сбросить фильтры</button>
+            </div>
+          `;
+          bindCardSwatches(gridEl);
+          const resetBtn = gridEl.querySelector('#catalogResetFilters');
+          if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+              state.catalogControls = { query: '', stainless: false, inStock: false, has3d: false, sort: 'default' };
+              if (searchEl) searchEl.value = '';
+              if (sortEl) sortEl.value = 'default';
+              catToolbar.querySelectorAll('[data-cat-chip]').forEach(c => {
+                c.classList.remove('is-active');
+                c.setAttribute('aria-pressed', 'false');
+              });
+              updateCatalogGrid();
+            });
+          }
+        }
+      };
+
+      if (searchEl) {
+        searchEl.addEventListener('input', () => {
+          state.catalogControls.query = searchEl.value;
+          updateCatalogGrid();
+        });
+      }
+      const clrBtn = document.getElementById('catalogSearchClear');
+      if (clrBtn && searchEl) {
+        clrBtn.addEventListener('click', () => {
+          state.catalogControls.query = '';
+          searchEl.value = '';
+          clrBtn.style.display = 'none';
+          searchEl.focus();
+          updateCatalogGrid();
+        });
+      }
+      catToolbar.querySelectorAll('[data-cat-chip]').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const key = chip.dataset.catChip;
+          state.catalogControls[key] = !state.catalogControls[key];
+          const on = state.catalogControls[key];
+          chip.classList.toggle('is-active', on);
+          chip.setAttribute('aria-pressed', String(on));
+          updateCatalogGrid();
+        });
+      });
+      if (sortEl) {
+        sortEl.addEventListener('change', () => {
+          state.catalogControls.sort = sortEl.value;
+          updateCatalogGrid();
+        });
+      }
+      const initReset = document.getElementById('catalogResetFilters');
+      if (initReset) {
+        initReset.addEventListener('click', () => {
+          state.catalogControls = { query: '', stainless: false, inStock: false, has3d: false, sort: 'default' };
+          if (searchEl) searchEl.value = '';
+          if (sortEl) sortEl.value = 'default';
+          catToolbar.querySelectorAll('[data-cat-chip]').forEach(c => {
+            c.classList.remove('is-active');
+            c.setAttribute('aria-pressed', 'false');
+          });
+          updateCatalogGrid();
+        });
+      }
+    }
+
+    // Interactive Satin vs Matte slider on /pokrytiya
+    const smSlider = document.getElementById('satinMatteSlider');
+    if (smSlider) {
+      const topLayer = document.getElementById('compareTopLayer');
+      const divider = document.getElementById('compareDivider');
+      const syncCompare = () => {
+        const v = Number(smSlider.value);
+        if (topLayer) topLayer.style.clipPath = `inset(0 ${100 - v}% 0 0)`;
+        if (divider) divider.style.left = `${v}%`;
+      };
+      smSlider.addEventListener('input', syncCompare);
+      syncCompare();
+    }
 
     // Smooth scroll button to V3 calculator
     const scrollBtn = document.getElementById('scrollToCalc');
@@ -2518,6 +2930,7 @@
 
   function route() {
     // Always close overlays on route change / Back button
+    closeLightbox();
     closeCart();
     closeMobileNav();
 
@@ -2624,8 +3037,13 @@
     document.addEventListener('click', e => {
       if (e.target.closest('[data-close-cart]')) closeCart();
     });
-    // Global Escape handler for Cart, Mobile Nav, and Catalog Dropdown
+    // Global keyboard handler for Lightbox, Cart, Mobile Nav, and Catalog Dropdown
     document.addEventListener('keydown', e => {
+      if (state.lightboxOpen) {
+        if (e.key === 'Escape') { closeLightbox(); return; }
+        if (e.key === 'ArrowRight') { stepLightbox(1); return; }
+        if (e.key === 'ArrowLeft') { stepLightbox(-1); return; }
+      }
       if (e.key === 'Escape') {
         if (state.cartOpen) {
           closeCart();

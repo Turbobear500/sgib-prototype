@@ -313,6 +313,225 @@
     };
   }
 
+  function renderLiveBlueprintSvg(st, res) {
+    const wN = Math.max(120, Number(st.wNiche) || 380);
+    const dN = Math.max(80, Number(st.dNiche) || 150);
+    const wP = Math.max(60, res.wProd);
+    const dP = Math.max(60, res.dProd);
+    const tTot = res.tTotal || 0;
+
+    const maxW = 216, maxD = 96;
+    const scale = Math.min(maxW / wN, maxD / Math.max(dN, dP));
+    const nW = Math.max(96, Math.round(wN * scale));
+    const nD = Math.max(54, Math.round(dN * scale));
+    const nx = Math.round((360 - nW) / 2);
+    const ny = 36;
+
+    const tilePx = (st.repairStage === 'rough' && tTot > 0) ? Math.min(12, Math.max(5, Math.round(tTot * scale))) : 0;
+    const hasSideGap = st.construct === 'g';
+    const gapPx = hasSideGap ? 5 : 0;
+    const rearGapPx = (st.rearGap && (st.construct === 'p' || st.construct === 'plate')) ? 6 : 0;
+
+    const sLeft = nx + (st.construct === 'g' ? tilePx + gapPx : (st.construct === 'plate' ? 2 : 0));
+    const sRight = nx + nW - (st.construct === 'g' ? tilePx + gapPx : (st.construct === 'plate' ? 2 : 0));
+    const sW = Math.max(44, sRight - sLeft);
+    const sTop = ny + rearGapPx;
+    const extraFront = (st.construct === 'g' && st.flushFront && st.repairStage === 'rough') ? Math.min(10, tilePx) : 0;
+    const sD = Math.max(36, Math.min(116, nD - rearGapPx + extraFront));
+
+    let fill = '#222224';
+    let stroke = '#111111';
+    let textOnShelf = '#ffffff';
+    if (st.finish === 'powder') {
+      fill = res.ralObj.hex || '#141416';
+      if (res.ralObj.light) { stroke = '#888884'; textOnShelf = '#111111'; }
+    } else if (st.finish === 'ral_custom') {
+      const m = lookupRalK7(st.customRal);
+      fill = m ? m.hex : '#5a5a56';
+    } else if (st.finish === 'satin') {
+      fill = 'url(#sgSatinGrad)';
+      stroke = '#6d7074';
+      textOnShelf = '#111111';
+    } else if (st.finish === 'matte') {
+      fill = '#c5c7ca';
+      stroke = '#6d7074';
+      textOnShelf = '#111111';
+    } else if (st.finish === 'titanium') {
+      fill = 'url(#sgTitanGrad)';
+      stroke = '#8c6e2f';
+      textOnShelf = '#111111';
+    }
+
+    const slotY = sTop + Math.min(16, Math.round(sD * 0.28));
+    const slotColor = textOnShelf === '#111111' ? 'rgba(17,17,17,0.45)' : 'rgba(255,255,255,0.45)';
+    let slotsSvg = '';
+    if (wP > 500) {
+      const segW = Math.max(14, Math.round((sW - 36) / 2));
+      slotsSvg = `
+        <rect x="${sLeft + 14}" y="${slotY}" width="${segW}" height="3" rx="1.5" fill="${slotColor}"/>
+        <rect x="${sLeft + 22 + segW}" y="${slotY}" width="${segW}" height="3" rx="1.5" fill="${slotColor}"/>
+      `;
+    } else {
+      slotsSvg = `<rect x="${sLeft + 14}" y="${slotY}" width="${Math.max(16, sW - 28)}" height="3" rx="1.5" fill="${slotColor}"/>`;
+    }
+
+    let flangeSvg = '';
+    if (st.construct === 'g') {
+      flangeSvg = `<rect x="${sLeft}" y="${ny - 3}" width="${sW}" height="4" fill="#bb1e10"/>`;
+    } else if (st.construct === 'p') {
+      flangeSvg = `
+        <rect x="${nx - 3}" y="${sTop}" width="4" height="${sD}" fill="#bb1e10"/>
+        <rect x="${nx + nW - 1}" y="${sTop}" width="4" height="${sD}" fill="#bb1e10"/>
+      `;
+    } else if (st.construct === 'u3') {
+      flangeSvg = `
+        <rect x="${nx - 3}" y="${ny - 3}" width="${nW + 6}" height="4" fill="#bb1e10"/>
+        <rect x="${nx - 3}" y="${ny}" width="4" height="${sD}" fill="#bb1e10"/>
+        <rect x="${nx + nW - 1}" y="${ny}" width="4" height="${sD}" fill="#bb1e10"/>
+      `;
+    }
+
+    let tileSvg = '';
+    if (tilePx > 0) {
+      tileSvg = `
+        <rect x="${nx}" y="${ny}" width="${tilePx}" height="${nD}" fill="#e6dfd3" stroke="#b9ad99" stroke-width="0.7"/>
+        <rect x="${nx + nW - tilePx}" y="${ny}" width="${tilePx}" height="${nD}" fill="#e6dfd3" stroke="#b9ad99" stroke-width="0.7"/>
+      `;
+    }
+
+    const dimBotY = ny + Math.max(nD, sD + rearGapPx) + 22;
+    const dimRightX = nx + nW + 24;
+
+    return `
+      <svg class="calc-blueprint__svg" viewBox="0 0 360 198" role="img" aria-label="Динамический чертёж ниши ${wN}×${dN} мм и полки ${wP}×${dP} мм">
+        <defs>
+          <pattern id="sgWallHatch" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="0" x2="0" y2="6" stroke="#c7c7c2" stroke-width="1.2"/>
+          </pattern>
+          <linearGradient id="sgSatinGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#cfd2d5"/><stop offset="45%" stop-color="#eceef0"/><stop offset="100%" stop-color="#b9bdc2"/>
+          </linearGradient>
+          <linearGradient id="sgTitanGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#c39d52"/><stop offset="50%" stop-color="#ecd394"/><stop offset="100%" stop-color="#b1883c"/>
+          </linearGradient>
+        </defs>
+
+        <path d="M ${nx - 14} ${ny + nD} V ${ny - 14} H ${nx + nW + 14} V ${ny + nD} H ${nx + nW} V ${ny} H ${nx} V ${ny + nD} Z"
+              fill="url(#sgWallHatch)" stroke="#62625f" stroke-width="1"/>
+        ${tileSvg}
+        ${hasSideGap ? `
+          <rect x="${nx + tilePx}" y="${sTop}" width="${gapPx}" height="${sD}" fill="rgba(187,30,16,0.16)"/>
+          <rect x="${nx + nW - tilePx - gapPx}" y="${sTop}" width="${gapPx}" height="${sD}" fill="rgba(187,30,16,0.16)"/>
+        ` : ''}
+        ${rearGapPx ? `<rect x="${sLeft}" y="${ny}" width="${sW}" height="${rearGapPx}" fill="rgba(27,84,42,0.18)"/>` : ''}
+
+        <rect x="${sLeft}" y="${sTop}" width="${sW}" height="${sD}" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>
+        ${slotsSvg}
+        ${flangeSvg}
+
+        <text x="${sLeft + sW / 2}" y="${sTop + Math.round(sD * 0.68)}" text-anchor="middle" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" fill="${textOnShelf}">
+          ${wP} × ${dP} мм · ${res.steelMm} мм
+        </text>
+
+        <line x1="${nx}" y1="15" x2="${nx + nW}" y2="15" stroke="#111111" stroke-width="1"/>
+        <line x1="${nx}" y1="11" x2="${nx}" y2="21" stroke="#111111" stroke-width="1"/>
+        <line x1="${nx + nW}" y1="11" x2="${nx + nW}" y2="21" stroke="#111111" stroke-width="1"/>
+        <text x="180" y="12" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#111111">
+          Ниша: ${wN} мм${tilePx ? ' (плитка+клей ' + tTot + ' мм)' : ''}
+        </text>
+
+        <line x1="${sLeft}" y1="${dimBotY}" x2="${sLeft + sW}" y2="${dimBotY}" stroke="#bb1e10" stroke-width="1.1"/>
+        <line x1="${sLeft}" y1="${dimBotY - 4}" x2="${sLeft}" y2="${dimBotY + 4}" stroke="#bb1e10" stroke-width="1.1"/>
+        <line x1="${sLeft + sW}" y1="${dimBotY - 4}" x2="${sLeft + sW}" y2="${dimBotY + 4}" stroke="#bb1e10" stroke-width="1.1"/>
+        <text x="180" y="${dimBotY + 14}" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#bb1e10">
+          Чистая полка: ${wP} мм${hasSideGap ? ' (зазоры по 3 мм)' : (rearGapPx ? ' (слив 5 мм сзади)' : '')}
+        </text>
+
+        <line x1="${dimRightX}" y1="${sTop}" x2="${dimRightX}" y2="${sTop + sD}" stroke="#111111" stroke-width="1"/>
+        <line x1="${dimRightX - 4}" y1="${sTop}" x2="${dimRightX + 4}" y2="${sTop}" stroke="#111111" stroke-width="1"/>
+        <line x1="${dimRightX - 4}" y1="${sTop + sD}" x2="${dimRightX + 4}" y2="${sTop + sD}" stroke="#111111" stroke-width="1"/>
+        <text x="${dimRightX + 6}" y="${sTop + sD / 2 + 3}" text-anchor="start" font-family="Arial,sans-serif" font-size="9.5" font-weight="700" fill="#111111">
+          ${dP} мм
+        </text>
+      </svg>
+    `;
+  }
+
+  function printTilerSheet(st, res) {
+    const svgMarkup = renderLiveBlueprintSvg(st, res);
+    const stageText = st.repairStage === 'rough'
+      ? 'Черновая ниша (плитка ещё не уложена)'
+      : (st.repairStage === 'sides_tiled' ? 'Боковые стены в плитке, задняя черновая' : 'Плитка уже на всех стенах');
+    const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>SGIB — Чертёж-задание плиточнику (Полка В3)</title>
+      <style>
+        @page{size:A4;margin:14mm;}
+        *{box-sizing:border-box;} body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0;font-size:10pt;line-height:1.45;}
+        .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:16px;}
+        .brand{display:flex;align-items:center;gap:12px;} .brand svg{height:24px;}
+        h1{margin:0 0 6px;font-size:18pt;} .sub{color:#484846;margin:0 0 16px;}
+        .bp{border:1px solid #111;padding:14px;background:#fafaf8;margin-bottom:16px;}
+        .bp svg{width:100%;max-height:260px;}
+        table{width:100%;border-collapse:collapse;margin-bottom:16px;}
+        td{padding:7px 8px;border-bottom:1px solid #dcdcd7;} td:first-child{color:#62625f;width:42%;} td:last-child{font-weight:700;text-align:right;}
+        .box{border:1px solid #111;background:#f4f4f2;padding:12px 14px;font-size:9.3pt;}
+        .box ul{margin:6px 0 0;padding-left:18px;}
+        .ft{margin-top:20px;padding-top:8px;border-top:1px solid #dcdcd7;display:flex;justify-content:space-between;font-size:8.5pt;color:#62625f;}
+      </style></head><body>
+      <div class="hd">
+        <div class="brand">
+          <svg viewBox="0 0 132 68" fill="none" stroke="#111" stroke-width="2.8" stroke-linecap="square" stroke-linejoin="miter"><path d="M56 8 H8 V34 H96 A16 16 0 0 1 96 66 H84 A28 28 0 0 1 56 38 V34 A26 26 0 0 1 82 8 H124"/></svg>
+          <strong>SGIB · Техническое задание для мастера / плиточника</strong>
+        </div>
+        <div>Полка в нишу В3 · ${new Date().toLocaleDateString('ru-RU')}</div>
+      </div>
+      <h1>Спецификация полки SGIB В3 (${res.wProd} × ${res.dProd} мм)</h1>
+      <p class="sub">${esc(res.construct.name)} · ${esc(res.finishSummaryPlain)}</p>
+      <div class="bp">${svgMarkup}</div>
+      <table>
+        <tr><td>Стадия ремонта</td><td>${esc(stageText)}</td></tr>
+        <tr><td>Размер ниши (Ш × Г)</td><td>${st.wNiche} × ${st.dNiche} мм</td></tr>
+        <tr><td>Толщина плитки + клея</td><td>${st.tTile} + ${st.tGlue} = ${res.tTotal} мм</td></tr>
+        <tr><td>Чистый размер полки (Ш × Г)</td><td>${res.wProd} × ${res.dProd} мм</td></tr>
+        <tr><td>Формула ширины</td><td>${esc(res.formulaText)}</td></tr>
+        <tr><td>Формула глубины</td><td>${esc(res.depthNote)}</td></tr>
+        <tr><td>Материал и толщина листа</td><td>Нержавеющая сталь AISI 304 · ${res.steelMm} мм</td></tr>
+        <tr><td>Монтажная стенка</td><td>${esc(res.wallH)}</td></tr>
+        <tr><td>Количество и срок</td><td>${res.qty} шт. · ${res.leadDays} раб. дн.</td></tr>
+        <tr><td>Ориентировочная стоимость</td><td>${res.isPriceOnRequest ? 'По запросу' : fmt(res.totalPrice)}${res.orderExtra ? ' (вкл. порошок RAL K7 от 1 500 ₽)' : ''}</td></tr>
+      </table>
+      <div class="box">
+        <strong>Чек-лист для плиточника перед монтажом:</strong>
+        <ul>
+          <li>Для стен из гипсокартона (ГКЛ) обязательно предусмотреть закладные из фанеры 10 мм или профиля в зоне крепления.</li>
+          <li>Выставлять полки по лазерному уровню с минимальным уклоном 1–2 мм вперёд для идеального схода воды.</li>
+          <li>${esc(res.construct.note)}</li>
+          <li>При ручном сатинировании работать строго в монтажных перчатках из комплекта; не применять хлор и кислоты.</li>
+        </ul>
+      </div>
+      <div class="ft"><span>SGIB · +7 950 004-46-51 · info@sgib.ru</span><span>https://sgib.ru · Производство в Ленинградской области</span></div>
+      </body></html>`;
+
+    window.__SGIB_LAST_PRINT_HTML = html;
+    let frame = document.getElementById('sgibPrintFrame');
+    if (!frame) {
+      frame = document.createElement('iframe');
+      frame.id = 'sgibPrintFrame';
+      frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+      document.body.appendChild(frame);
+    }
+    const doc = frame.contentWindow.document;
+    doc.open();
+    doc.write(html);
+    doc.close();
+    setTimeout(() => {
+      try {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+      } catch (e) { /* headless fallback */ }
+    }, 120);
+    window.SGIB_APP.toast('Чертёж-задание для плиточника готов — сохраните как PDF в окне печати');
+  }
+
   window.mountV3Calculator = function (rootEl) {
     if (!rootEl) return;
     const state = createState();
@@ -395,6 +614,19 @@
             <strong>Техническое примечание:</strong> ${esc(res.construct.note)}
           </div>
 
+          <div class="calc-blueprint">
+            <div class="calc-blueprint__head">
+              <span>Живой чертёж ниши (вид сверху)</span>
+              <span class="tabular">${res.wProd} × ${res.dProd} мм</span>
+            </div>
+            ${renderLiveBlueprintSvg(state, res)}
+            <div class="calc-blueprint__legend">
+              <span><i class="calc-blueprint__dot" style="background:#bb1e10;"></i>Стенка крепления / зазор 3 мм</span>
+              ${state.repairStage === 'rough' && res.tTotal ? '<span><i class="calc-blueprint__dot" style="background:#e6dfd3;border:1px solid #b9ad99;"></i>Плитка + клей</span>' : ''}
+              ${res.wProd > 500 ? '<span>• Перемычки жёсткости (лист 3 мм)</span>' : ''}
+            </div>
+          </div>
+
           <div class="spec-rows tabular">
             <div class="spec-row"><span>Чистый размер полки (Ш × Г)</span><span>${res.wProd} × ${res.dProd} мм</span></div>
             <div class="spec-row"><span>Расчёт ширины</span><span style="font-weight:400; max-width:215px;">${esc(res.formulaText)}</span></div>
@@ -432,6 +664,9 @@
             </button>
             <button type="button" class="btn btn--outline btn--block" id="calcCopyTg" ${res.errors.length ? 'disabled' : ''}>
               Скопировать спецификацию для менеджера
+            </button>
+            <button type="button" class="btn btn--ghost btn--block" id="calcPrintSheet" style="border:1px solid var(--line);" ${res.errors.length ? 'disabled' : ''}>
+              Чертёж-задание плиточнику (PDF / печать)
             </button>
           </div>
 
@@ -526,6 +761,11 @@
           ].join('\n');
           window.SGIB_APP.copyText(text, 'Спецификация скопирована — готова к отправке менеджеру');
         });
+      }
+
+      const printBtn = summaryCol.querySelector('#calcPrintSheet');
+      if (printBtn) {
+        printBtn.addEventListener('click', () => printTilerSheet(state, res));
       }
 
       summaryCol.querySelectorAll('[data-upsell]').forEach(btn => {
