@@ -268,7 +268,7 @@
     const customMatch = st.finish === 'ral_custom' ? lookupRalK7(st.customRal) : null;
 
     if (st.finish === 'satin') previewImg = 'assets/img/v3_4.webp';
-    else if (st.finish === 'matte') previewImg = 'assets/img/matte_clean.webp';
+    else if (st.finish === 'matte') previewImg = 'assets/img/finish_matte.webp';
     else if (st.finish === 'titanium') previewImg = 'assets/img/v3_7.webp';
     else if (st.finish === 'ral_custom') {
       previewImg = 'assets/img/v3_ral9005.webp';

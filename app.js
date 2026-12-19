@@ -1008,38 +1008,38 @@
             <a href="#/pokrytiya" class="link-arrow">Справочник покрытий и веер ${ICONS.arrow}</a>
           </div>
           <div class="coat-grid">
-            <div class="coat-card">
-              <div class="coat-card__img"><img src="assets/img/samples_plates_clean.webp" alt="Порошковый муар RAL K7" loading="lazy"></div>
+            <a href="#/pokrytiya" class="coat-card">
+              <div class="coat-card__img"><img src="assets/img/finish_powder.webp" alt="Порошковый муар RAL K7" loading="lazy"></div>
               <div class="coat-card__body">
                 <h3 class="h3">Порошковый муар RAL K7</h3>
-                <p style="font-size:13px; color:var(--ink-2); margin:0;">7 стандартных цветов без доплаты + любой оттенок из каталога RAL K7 с запеканием в печи.</p>
+                <p style="font-size:13px; color:var(--ink-2); margin:0;">7 стандартных цветов без доплаты + 200+ оттенков RAL K7. Мелкозернистая бархатная текстура без бликов.</p>
                 <div class="coat-card__meta tabular"><span>В3 от 9 000 ₽</span><span>14–19 раб. дн.</span></div>
               </div>
-            </div>
-            <div class="coat-card">
-              <div class="coat-card__img"><img src="assets/img/satin_clean.webp" alt="Ручное сатинирование AISI 304" loading="lazy"></div>
+            </a>
+            <a href="#/pokrytiya" class="coat-card">
+              <div class="coat-card__img"><img src="assets/img/finish_satin.webp" alt="Ручное сатинирование AISI 304" loading="lazy"></div>
               <div class="coat-card__body">
                 <h3 class="h3">Ручное сатинирование</h3>
-                <p style="font-size:13px; color:var(--ink-2); margin:0;">Направленная шлифовка AISI 304 мастером вручную, сборка гибом без сварки. Монтажные перчатки в комплекте.</p>
+                <p style="font-size:13px; color:var(--ink-2); margin:0;">Направленная линейная шлифовка AISI 304 вручную с мягким шёлковым блеском, сборка гибом без сварки.</p>
                 <div class="coat-card__meta tabular"><span>В3 от 14 000 ₽</span><span>17 раб. дн.</span></div>
               </div>
-            </div>
-            <div class="coat-card">
-              <div class="coat-card__img"><img src="assets/img/matte_clean.webp" alt="Матование нержавеющей стали" loading="lazy"></div>
+            </a>
+            <a href="#/pokrytiya" class="coat-card">
+              <div class="coat-card__img"><img src="assets/img/finish_matte.webp" alt="Матование нержавеющей стали" loading="lazy"></div>
               <div class="coat-card__body">
                 <h3 class="h3">Матование нержавеющей стали</h3>
-                <p style="font-size:13px; color:var(--ink-2); margin:0;">Равномерная мелкозернистая матовая текстура без направленных бликов — бюджетная альтернатива сатинированию.</p>
+                <p style="font-size:13px; color:var(--ink-2); margin:0;">Равномерная мелкозернистая матовая текстура без направленных полос и бликов от точечного света.</p>
                 <div class="coat-card__meta tabular"><span>По запросу</span><span>14 раб. дн.</span></div>
               </div>
-            </div>
-            <div class="coat-card">
-              <div class="coat-card__img"><img src="assets/img/v3_7.webp" alt="Сатинирование и нитрид титана золотой" loading="lazy"></div>
+            </a>
+            <a href="#/pokrytiya" class="coat-card">
+              <div class="coat-card__img"><img src="assets/img/finish_titanium.webp" alt="Сатинирование и нитрид титана золотой" loading="lazy"></div>
               <div class="coat-card__body">
                 <h3 class="h3">Сатин + нитрид титана</h3>
-                <p style="font-size:13px; color:var(--ink-2); margin:0;">Ручное сатинирование с благородным золотым напылением под латунную и золотую сантехнику.</p>
+                <p style="font-size:13px; color:var(--ink-2); margin:0;">Вакуумное PVD-напыление поверх ручной шлифовки — благородный тон брашированного золота под сантехнику.</p>
                 <div class="coat-card__meta tabular"><span>В3 от 16 000 ₽</span><span>21 раб. день</span></div>
               </div>
-            </div>
+            </a>
           </div>
         </div>
       </section>
@@ -2177,7 +2177,7 @@
               </div>
             </div>
             <div class="panels-b2b-card__media">
-              <img src="assets/img/satin_clean.webp" alt="Заводское и ручное сатинирование нержавеющей стали для стеновых панелей" loading="lazy">
+              <img src="assets/img/finish_wall_panel.webp" alt="Стеновые панели из нержавеющей стали AISI 304 в заводском сатинировании" loading="lazy">
             </div>
           </div>
         </div>
@@ -2185,28 +2185,359 @@
     `;
   }
 
+  const POKRYTIYA_LAB = [
+    {
+      id: 'satin',
+      title: 'Ручное сатинирование',
+      shortTitle: 'Ручное сатинирование',
+      shortNote: 'Линейная риска · шёлковый блик',
+      img: 'assets/img/finish_satin.webp',
+      caption: 'Ручное сатинирование AISI 304 — направленная линейная шлифовка с мягким переливом',
+      priceTag: 'В3 от 14 000 ₽ · 17 раб. дн.',
+      look: 'Тончайшие параллельные линии вдоль полки и живой мягкий шёлковый блик, играющий при смене угла света.',
+      feel: 'Гладкая, прохладная живая сталь с едва заметным направлением шлифовки.',
+      care: 'Капли воды и следы рук видны чуть сильнее, чем на матовании — убираются мягкой микрофиброй.',
+      build: 'Только гиб без сварки (чтобы не было следов побежалости); следы станка зачищаются вручную.',
+      lead: '17 раб. дн. · В3 от 14 000 ₽ (монтажные перчатки в комплекте)',
+      fits: 'Интерьеры с хромированной и брашированной сантехникой, минимализм, камень и бетон.'
+    },
+    {
+      id: 'matte',
+      title: 'Матование AISI 304',
+      shortTitle: 'Матование стали',
+      shortNote: 'Мелкое зерно · без бликов',
+      img: 'assets/img/finish_matte.webp',
+      caption: 'Матование нержавеющей стали AISI 304 — равномерная мелкозернистая текстура без бликов',
+      priceTag: 'По запросу · 14 раб. дн.',
+      look: 'Ровная светло-серебристая поверхность с однородным мелким зерном — мягко рассеивает свет без полос и бликов.',
+      feel: 'Спокойная бархатисто-матовая сталь без выраженного направления.',
+      care: 'Меньше заметны мелкие отпечатки пальцев и лёгкие разводы в зоне ярких точечных спотов.',
+      build: 'Сборка гибом без сварки. Доступно для Полок В2, В3, В6, Полки 1 и Столика 5.',
+      lead: '14 раб. дн. · стоимость подтверждается по размерам изделия',
+      fits: 'Ванные с ярким направленным светом, где нужен спокойный матовый металл без блеска.'
+    },
+    {
+      id: 'titanium',
+      title: 'Сатин + нитрид титана (золото)',
+      shortTitle: 'Нитрид титана (золото)',
+      shortNote: 'PVD-золото · линейная риска',
+      img: 'assets/img/finish_titanium.webp',
+      caption: 'Ручное сатинирование + вакуумное PVD-напыление нитридом титана (тёплое золото)',
+      priceTag: 'В3 от 16 000 ₽ · 21 раб. день',
+      look: 'Тёплое благородное сатинированное золото (шампань / брашированная латунь) — это вакуумное напыление, а не краска.',
+      feel: 'Сохраняет живую линейную структуру ручного сатинирования и прохладу настоящего металла.',
+      care: 'Сверхстойкое износостойкое PVD-покрытие; уход только мягкой микрофиброй без кислот и абразивов.',
+      build: 'Сборка гибом без сварки + ручная шлифовка + вакуумная камера напыления.',
+      lead: '21 раб. день · В3 от 16 000 ₽ (срочность 7 дн. недоступна)',
+      fits: 'Проекты с золотыми и латунными смесителями (брашированное золото, шампань, тёплый камень).'
+    },
+    {
+      id: 'powder',
+      title: 'Порошковый муар (RAL K7)',
+      shortTitle: 'Порошковый муар RAL',
+      shortNote: 'Песчаная шагрень · любой цвет',
+      img: 'assets/img/finish_powder.webp',
+      caption: 'Порошковый муар RAL 9005 — мелкозернистое матовое полимерное покрытие с запеканием в печи',
+      priceTag: 'В3 от 9 000 ₽ · 14–19 раб. дн.',
+      look: 'Плотный ровный цвет с благородной бархатистой «песчаной» микрошагренью. Полностью матовый, без бликов.',
+      feel: 'Тёплая, сухая, мелкозернистая тактильная поверхность (не скользит, не холодит руку).',
+      care: 'Самый практичный вариант в быту: не остаются отпечатки, легко моется нейтральным мылом.',
+      build: 'Полностью скрывает сварные швы — доступен скрытый крепёж на В2 и сварной конструктив В3.',
+      lead: '14 раб. дн. (7 базовых цветов без доплаты) · 19 раб. дн. (200+ цветов RAL K7, +от 1 500 ₽)',
+      fits: 'Попадание в цвет плитки, стен или чёрной/цветной сантехники; подходит для всех 18 моделей каталога.'
+    }
+  ];
+
   function viewPokrytiya() {
     const base7 = DATA.ralColors.filter(r => r.id !== 'custom');
+    const leftDef = POKRYTIYA_LAB[0];
+    const rightDef = POKRYTIYA_LAB[1];
+    const compareChevronSvg = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M7 6L3 10L7 14"/><path d="M13 6L17 10L13 14"/></svg>';
+
     return `
       <div class="wrap">
-        <nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="#/">Главная</a> <span>/</span> <span>Покрытия, цвета RAL и уход</span></nav>
+        <nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="#/">Главная</a> <span>/</span> <span>Покрытия, фактуры и палитра RAL</span></nav>
       </div>
-      <section class="section section--tight" style="border-top:1px solid var(--line);">
+
+      <!-- 1. HERO + INTERACTIVE 2K TEXTURE COMPARE LAB -->
+      <section class="section section--tight" style="border-top:1px solid var(--line);" id="pokrytiya-lab">
         <div class="wrap">
-          <div class="sec-head">
+          <div class="sec-head" style="margin-bottom:14px;">
             <div>
-              <h1 class="h1" style="font-size:clamp(1.8rem, 3.2vw, 2.9rem);">Покрытия, палитра RAL K7 и уход за металлом</h1>
-              <p class="sec-head__sub">7 стандартных цветов порошкового муара без доплаты, 200+ оттенков RAL K7 под заказ и 4 вида обработки нержавеющей стали.</p>
+              <h1 class="h1" style="font-size:clamp(1.85rem, 3.3vw, 2.9rem);">Покрытия, сравнение фактур и палитра RAL K7</h1>
+              <p class="sec-head__sub" style="max-width:68ch;">Сравните 4 технологии обработки стали на одном и том же изделии в макро, включите лупу 2,2× для проверки зерна и подберите оттенок из каталога RAL K7.</p>
             </div>
           </div>
 
-          <h2 class="h2" style="font-size:clamp(1.25rem, 1.8vw, 1.65rem); margin-bottom:18px;">Палитра порошкового окрашивания</h2>
+          <div class="pokrytiya-anchors" role="navigation" aria-label="Разделы страницы покрытий">
+            <button type="button" class="pokrytiya-anchor" data-scroll-to="pokrytiya-lab">Сравнить фактуры вживую</button>
+            <button type="button" class="pokrytiya-anchor" data-scroll-to="pokrytiya-details">Все 5 видов обработки</button>
+            <button type="button" class="pokrytiya-anchor" data-scroll-to="pokrytiya-choose">Как выбрать за 30 сек.</button>
+            <button type="button" class="pokrytiya-anchor" data-scroll-to="pokrytiya-ral">Палитра RAL K7 и веер</button>
+            <button type="button" class="pokrytiya-anchor" data-scroll-to="pokrytiya-care">Монтаж и уход</button>
+          </div>
+
+          <div class="compare-box" id="satinMatteCompare">
+            <div class="compare-box__head">
+              <div class="compare-presets" role="group" aria-label="Готовые пары для сравнения">
+                <button type="button" class="compare-preset is-active" data-compare-preset="satin:matte">Сатинирование ↔ Матование</button>
+                <button type="button" class="compare-preset" data-compare-preset="satin:titanium">Сатинирование ↔ Нитрид титана</button>
+                <button type="button" class="compare-preset" data-compare-preset="satin:powder">Сатинирование ↔ Порошковый муар</button>
+              </div>
+              <div class="compare-tools">
+                <button type="button" class="compare-tool-btn" id="compareZoomBtn" aria-pressed="false">Макро-лупа 2,2×</button>
+                <button type="button" class="compare-tool-btn" id="compareLightboxBtn">На весь экран</button>
+              </div>
+            </div>
+
+            <div class="compare-pickers">
+              <label class="compare-picker">
+                <span class="compare-picker__side">Слева:</span>
+                <select id="compareLeftSelect" class="compare-picker__select" aria-label="Покрытие на левой стороне сравнения">
+                  ${POKRYTIYA_LAB.map(f => `<option value="${f.id}" ${f.id === 'satin' ? 'selected' : ''}>${esc(f.title)}</option>`).join('')}
+                </select>
+              </label>
+              <label class="compare-picker">
+                <span class="compare-picker__side">Справа:</span>
+                <select id="compareRightSelect" class="compare-picker__select" aria-label="Покрытие на правой стороне сравнения">
+                  ${POKRYTIYA_LAB.map(f => `<option value="${f.id}" ${f.id === 'matte' ? 'selected' : ''}>${esc(f.title)}</option>`).join('')}
+                </select>
+              </label>
+            </div>
+
+            <div class="compare-stage" id="compareStage">
+              <img src="${rightDef.img}" id="compareRightImg" alt="${esc(rightDef.caption)}">
+              <div class="compare-stage__top" id="compareTopLayer">
+                <img src="${leftDef.img}" id="compareLeftImg" alt="${esc(leftDef.caption)}">
+              </div>
+              <div class="compare-stage__divider" id="compareDivider">
+                <div class="compare-stage__knob" aria-hidden="true">${compareChevronSvg}</div>
+              </div>
+              <div class="compare-stage__zoom-tag" aria-hidden="true">Макро-лупа 2,2× · центр сгиба полки AISI 304 (2 мм)</div>
+              <div class="compare-stage__label compare-stage__label--left" id="compareLeftLabel">
+                <strong>${esc(leftDef.shortTitle)}</strong>
+                <span>${esc(leftDef.shortNote)}</span>
+              </div>
+              <div class="compare-stage__label compare-stage__label--right" id="compareRightLabel">
+                <strong>${esc(rightDef.shortTitle)}</strong>
+                <span>${esc(rightDef.shortNote)}</span>
+              </div>
+              <input type="range" min="5" max="95" value="50" id="satinMatteSlider" class="compare-stage__range" aria-label="Ползунок сравнения двух покрытий металла">
+            </div>
+
+            <div class="compare-hint">
+              <span>Потяните белую линию влево-вправо: обе половины сняты с одной и той же полки AISI 304 — меняются только фактура и игра света.</span>
+              <strong class="tabular">Full HD макро · масштаб 1:1</strong>
+            </div>
+
+            <div class="compare-diff-grid" id="compareDiffGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. ALL 5 FINISHES IN DETAIL + LIVE WORKSHOP PROOF -->
+      <section class="section section--sheet" id="pokrytiya-details">
+        <div class="wrap">
+          <div class="sec-head" style="margin-bottom:22px;">
+            <div>
+              <h2 class="h2">4 основных покрытия для полок и мебели</h2>
+              <p class="sec-head__sub">Нажмите на любую фотографию, чтобы открыть макро-снимок на весь экран и рассмотреть структуру металла вплотную.</p>
+            </div>
+          </div>
+
+          <div class="finish-showcase-grid">
+            ${POKRYTIYA_LAB.map((f, idx) => `
+              <article class="finish-card">
+                <button type="button" class="finish-card__media" data-pokr-zoom="${idx}" aria-label="Увеличить макро-фото: ${esc(f.title)}">
+                  <img src="${f.img}" alt="${esc(f.caption)}" loading="lazy">
+                  <span class="finish-card__zoom">⊕ Увеличить</span>
+                  <span class="finish-card__price-pill tabular">${esc(f.priceTag)}</span>
+                </button>
+                <div class="finish-card__body">
+                  <h3 class="h3">${esc(f.title)}</h3>
+                  <p class="finish-card__lead">${esc(f.look)}</p>
+                  <ul class="finish-card__specs">
+                    <li><span>На ощупь</span><strong>${esc(f.feel)}</strong></li>
+                    <li><span>Конструктив</span><strong>${esc(f.build)}</strong></li>
+                    <li><span>Уход и следы</span><strong>${esc(f.care)}</strong></li>
+                    <li><span>Куда подходит</span><strong>${esc(f.fits)}</strong></li>
+                  </ul>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+
+          <div class="panels-b2b-card" style="margin-top:24px;">
+            <div class="panels-b2b-card__body">
+              <h3 class="h2" style="color:#ffffff; font-size:clamp(1.25rem, 2vw, 1.65rem); margin:0;">5. Заводское сатинирование — для стеновых панелей</h3>
+              <p style="font-size:14px; color:#d4d4cf; margin:0; line-height:1.55;">
+                Плоский лист с фабричной шлифовкой не подходит для гнутых полок (гибочный станок оставляет следы, поэтому полки шлифуем вручную). Но для крупных плоских стеновых панелей, фартуков и облицовки порталов заводское сатинирование даёт безупречную однородную фактуру на всю высоту помещения.
+              </p>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;">
+                <a href="${waLink('Здравствуйте! Интересует расчёт стеновых панелей из нержавеющей стали (заводское сатинирование).')}" target="_blank" rel="noopener noreferrer" class="btn" style="background:#ffffff; color:#111111;">Рассчитать стеновые панели</a>
+                <a href="#/designers" class="btn" style="border:1px solid rgba(255,255,255,0.35); color:#ffffff;">Раздел для дизайнеров</a>
+              </div>
+            </div>
+            <div class="panels-b2b-card__media" style="cursor:zoom-in;" data-pokr-zoom-src="assets/img/finish_wall_panel.webp" data-pokr-zoom-cap="Заводское сатинирование AISI 304 — крупноформатные стеновые панели в интерьере">
+              <img src="assets/img/finish_wall_panel.webp" alt="Стеновые панели из нержавеющей стали AISI 304 в заводском сатинировании" loading="lazy">
+            </div>
+          </div>
+
+          <div style="margin-top:32px;">
+            <h3 class="h3" style="font-size:18px; margin-bottom:6px;">Как эти покрытия выглядят на реальных полках в нашем цехе</h3>
+            <p style="font-size:13px; color:var(--ink-2); margin:0;">Без ретуши — живые кадры готовых заказов перед отправкой клиентам (нажмите на фото для увеличения).</p>
+            <div class="workshop-proof-grid">
+              <figure class="workshop-proof-item">
+                <div class="workshop-proof-item__media">
+                  <video src="assets/video/v3_satin_demo.mp4" poster="assets/img/v3_4.webp" muted loop playsinline controls preload="metadata" aria-label="Видео из цеха: полки В3 в ручном сатинировании"></video>
+                </div>
+                <figcaption>
+                  <strong>Живое видео из цеха · Полки В3</strong>
+                  Показывает реальный перелив света по ручному сатинированию без сварных швов.
+                </figcaption>
+              </figure>
+              <figure class="workshop-proof-item">
+                <div class="workshop-proof-item__media">
+                  <button type="button" class="workshop-proof-item__btn" data-pokr-zoom-src="assets/img/v3_4.webp" data-pokr-zoom-cap="Готовые полки В3 в ручном сатинировании AISI 304 (фото из цеха SGIB)">
+                    <img src="assets/img/v3_4.webp" alt="Готовые полки В3 в ручном сатинировании" loading="lazy">
+                  </button>
+                </div>
+                <figcaption>
+                  <strong>Ручное сатинирование · Готовая В3</strong>
+                  Видно чистый гиб 90° и направленную линейную риску на реальном изделии.
+                </figcaption>
+              </figure>
+              <figure class="workshop-proof-item">
+                <div class="workshop-proof-item__media">
+                  <button type="button" class="workshop-proof-item__btn" data-pokr-zoom-src="assets/img/v3_7.webp" data-pokr-zoom-cap="Готовая полка В3 в покрытии сатинирование + нитрид титана (золото) с металлическими образцами SGIB">
+                    <img src="assets/img/v3_7.webp" alt="Готовая полка В3 в нитриде титана (золото)" loading="lazy">
+                  </button>
+                </div>
+                <figcaption>
+                  <strong>Нитрид титана (золото) · Готовая В3</strong>
+                  Рядом на столе — металлические образцы SGIB для сверки оттенка.
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 30-SECOND CHOICE GUIDE + SUMMARY TABLE -->
+      <section class="section" id="pokrytiya-choose">
+        <div class="wrap">
+          <div class="sec-head" style="margin-bottom:20px;">
+            <div>
+              <h2 class="h2">Какое покрытие выбрать за 30 секунд</h2>
+              <p class="sec-head__sub">Четыре самых частых сценария в проектах — и точная сводная таблица по срокам и конструктиву.</p>
+            </div>
+            <a href="#/polki-v-nishu" class="link-arrow">Калькулятор Полки В3 ${ICONS.arrow}</a>
+          </div>
+
+          <div class="choose-guide-grid">
+            <div class="choose-guide-card">
+              <div>
+                <div class="choose-guide-card__q">Задача: попасть точно в цвет плитки, стен или чёрных смесителей</div>
+                <div class="choose-guide-card__a" style="margin-top:6px;">→ Порошковый муар (7 базовых + 200+ RAL K7)</div>
+                <div class="choose-guide-card__why" style="margin-top:6px;">Не бликует, не собирает отпечатки, позволяет делать скрытый крепёж на В2 и срочное изготовление за 7 раб. дней.</div>
+              </div>
+              <div><a href="#/catalog" class="link-arrow" style="font-size:13px;">Смотреть каталог в 7 цветах ${ICONS.arrow}</a></div>
+            </div>
+            <div class="choose-guide-card">
+              <div>
+                <div class="choose-guide-card__q">Задача: живой благородный металл под хром или брашированный никель</div>
+                <div class="choose-guide-card__a" style="margin-top:6px;">→ Ручное сатинирование AISI 304</div>
+                <div class="choose-guide-card__why" style="margin-top:6px;">Тонкая направленная шлифовка с мягким шёлковым блеском — выглядит как премиальная сантехника, сборка без сварки.</div>
+              </div>
+              <div><a href="#/polki-v-nishu" class="link-arrow" style="font-size:13px;">Рассчитать В3 в сатинировании ${ICONS.arrow}</a></div>
+            </div>
+            <div class="choose-guide-card">
+              <div>
+                <div class="choose-guide-card__q">Задача: спокойная сталь без бликов от ярких спотов и следов рук</div>
+                <div class="choose-guide-card__a" style="margin-top:6px;">→ Матование нержавеющей стали AISI 304</div>
+                <div class="choose-guide-card__why" style="margin-top:6px;">Равномерное мелкое зерно без полос — мягко рассеивает свет и сохраняет чистый вид в душевой зоне.</div>
+              </div>
+              <div><a href="#/polki-v-nishu" class="link-arrow" style="font-size:13px;">Запросить расчёт в матовании ${ICONS.arrow}</a></div>
+            </div>
+            <div class="choose-guide-card">
+              <div>
+                <div class="choose-guide-card__q">Задача: в тон золотых или латунных смесителей</div>
+                <div class="choose-guide-card__a" style="margin-top:6px;">→ Нитрид титана (PVD) или порошковое золото RAL 1035 / 1036</div>
+                <div class="choose-guide-card__why" style="margin-top:6px;">Нитрид титана даёт живой блеск брашированной латуни (21 раб. день); порошковое золото — более спокойный матовый тон (14 раб. дн.).</div>
+              </div>
+              <div><a href="#/product/v3" class="link-arrow" style="font-size:13px;">Посмотреть Полку В3 в золоте ${ICONS.arrow}</a></div>
+            </div>
+          </div>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Покрытие</th>
+                  <th>Внешний вид и блик</th>
+                  <th>Сборка</th>
+                  <th>Срочно 7 дн.</th>
+                  <th>Срок изготовления</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-label="Покрытие"><strong>Порошковый муар (7 базовых)</strong></td>
+                  <td data-label="Внешний вид">Бархатная мелкая шагрень, без бликов</td>
+                  <td data-label="Сборка">Сварка или гиб (швы скрыты)</td>
+                  <td data-label="Срочно 7 дн.">Да (+30%)</td>
+                  <td data-label="Срок" class="tabular">14 раб. дн.</td>
+                </tr>
+                <tr>
+                  <td data-label="Покрытие"><strong>Порошковый муар (RAL K7)</strong></td>
+                  <td data-label="Внешний вид">Любой из 200+ оттенков RAL K7</td>
+                  <td data-label="Сборка">Сварка или гиб (швы скрыты)</td>
+                  <td data-label="Срочно 7 дн.">По запросу</td>
+                  <td data-label="Срок" class="tabular">19 раб. дн. (+от 1 500 ₽)</td>
+                </tr>
+                <tr>
+                  <td data-label="Покрытие"><strong>Ручное сатинирование</strong></td>
+                  <td data-label="Внешний вид">Линейная риска, мягкий шёлковый блик</td>
+                  <td data-label="Сборка">Только гиб без сварки</td>
+                  <td data-label="Срочно 7 дн.">Нет</td>
+                  <td data-label="Срок" class="tabular">17 раб. дн.</td>
+                </tr>
+                <tr>
+                  <td data-label="Покрытие"><strong>Матование AISI 304</strong></td>
+                  <td data-label="Внешний вид">Ровное мелкое зерно, без бликов</td>
+                  <td data-label="Сборка">Только гиб без сварки</td>
+                  <td data-label="Срочно 7 дн.">Нет</td>
+                  <td data-label="Срок" class="tabular">14 раб. дн.</td>
+                </tr>
+                <tr>
+                  <td data-label="Покрытие"><strong>Нитрид титана (золото)</strong></td>
+                  <td data-label="Внешний вид">Линейная риска + PVD-золото</td>
+                  <td data-label="Сборка">Только гиб без сварки</td>
+                  <td data-label="Срочно 7 дн.">Нет</td>
+                  <td data-label="Срок" class="tabular">21 раб. день</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. RAL K7 PALETTE + LIVE CODE EXPLORER + PHYSICAL FAN -->
+      <section class="section section--sheet" id="pokrytiya-ral">
+        <div class="wrap">
+          <div class="sec-head" style="margin-bottom:20px;">
+            <div>
+              <h2 class="h2">Палитра порошкового окрашивания RAL K7</h2>
+              <p class="sec-head__sub">7 базовых цветов всегда в работе без доплаты за закупку порошка. Нажмите на карточку, чтобы увеличить.</p>
+            </div>
+          </div>
+
           <div class="pokrytiya-grid">
             ${base7.map(s => `
               <div style="border:1px solid var(--line); background:#fff;">
-                <div style="aspect-ratio:4/3; background:var(--bg-studio); overflow:hidden; border-bottom:1px solid var(--line);">
-                  <img src="${s.swatchImg}" alt="${esc(s.code)} ${esc(s.name)}" style="width:100%; height:100%; object-fit:cover;" loading="lazy">
-                </div>
+                <button type="button" style="aspect-ratio:4/3; width:100%; padding:0; border:0; border-bottom:1px solid var(--line); background:var(--bg-studio); overflow:hidden; cursor:zoom-in; display:block;" data-pokr-zoom-src="${s.swatchImg}" data-pokr-zoom-cap="Полка В3 — ${esc(s.code)} · ${esc(s.name)}" aria-label="Увеличить цвет ${esc(s.code)} ${esc(s.name)}">
+                  <img src="${s.swatchImg}" alt="${esc(s.code)} ${esc(s.name)}" style="width:100%; height:100%; object-fit:cover; display:block;" loading="lazy">
+                </button>
                 <div style="padding:14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
                   <div>
                     <div style="font-weight:700; font-size:14px;">${esc(s.code)}</div>
@@ -2216,10 +2547,10 @@
                 </div>
               </div>
             `).join('')}
-            <div style="border:1px solid var(--ink); background:var(--bg-sheet);">
-              <div style="aspect-ratio:4/3; background:var(--bg-studio-soft); overflow:hidden; border-bottom:1px solid var(--line);">
-                <img src="assets/img/veer_0.webp" alt="Свой цвет по каталогу RAL K7" style="width:100%; height:100%; object-fit:cover;" loading="lazy">
-              </div>
+            <div style="border:1px solid var(--ink); background:#fff;">
+              <button type="button" style="aspect-ratio:4/3; width:100%; padding:0; border:0; border-bottom:1px solid var(--line); background:var(--bg-studio-soft); overflow:hidden; cursor:zoom-in; display:block;" data-pokr-zoom-src="assets/img/veer_0.webp" data-pokr-zoom-cap="Физический веер покрытий SGIB и палитра RAL K7 (200+ оттенков)" aria-label="Увеличить фото веера покрытий SGIB">
+                <img src="assets/img/veer_0.webp" alt="Свой цвет по каталогу RAL K7" style="width:100%; height:100%; object-fit:cover; display:block;" loading="lazy">
+              </button>
               <div style="padding:14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
                 <div>
                   <div style="font-weight:700; font-size:14px;">200+ оттенков</div>
@@ -2231,11 +2562,39 @@
           </div>
           <div class="review-note">Уточнить у Марии 3 названия стандартных цветов: белый RAL 9003 или 9016; красный RAL 3020 или 3000; Турецкое золото или Голд металлик.</div>
 
-          <div style="margin-top:24px; padding:20px 24px; background:var(--bg-sheet); border:1px solid var(--ink); display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap;">
+          <div class="ral-explorer">
+            <div class="ral-explorer__controls">
+              <strong style="font-size:16px;">Примерить любой код из каталога RAL Classic K7</strong>
+              <p style="margin:0; font-size:13px; color:var(--ink-2); line-height:1.45;">
+                По NCS не работаем. Введите 4 цифры кода (или выберите популярный дизайнерский оттенок ниже) — для заказа советуем указать сразу 2–3 близких номера, чтобы мы проверили наличие порошка в цехе.
+              </p>
+              <div class="ral-explorer__input-row">
+                <input type="text" id="pokrytiyaRalInput" class="ral-explorer__input" value="7016" maxlength="16" placeholder="Например: 7016 или RAL 6005" aria-label="Поиск оттенка по коду RAL K7">
+                <a href="#/polki-v-nishu" class="btn btn--outline">Рассчитать Полку В3</a>
+              </div>
+              <div class="ral-explorer__chips" role="group" aria-label="Популярные оттенки RAL K7">
+                <button type="button" class="ral-explorer__chip" data-ral-sample="7016"><span class="ral-explorer__dot" style="background:#293133;"></span>7016 Антрацит</button>
+                <button type="button" class="ral-explorer__chip" data-ral-sample="7044"><span class="ral-explorer__dot" style="background:#CAC4B0;"></span>7044 Серый шёлк</button>
+                <button type="button" class="ral-explorer__chip" data-ral-sample="1015"><span class="ral-explorer__dot" style="background:#E6D690;"></span>1015 Слоновая кость</button>
+                <button type="button" class="ral-explorer__chip" data-ral-sample="6005"><span class="ral-explorer__dot" style="background:#2F4538;"></span>6005 Зелёный мох</button>
+                <button type="button" class="ral-explorer__chip" data-ral-sample="8017"><span class="ral-explorer__dot" style="background:#45322E;"></span>8017 Шоколад</button>
+                <button type="button" class="ral-explorer__chip" data-ral-sample="5008"><span class="ral-explorer__dot" style="background:#26252D;"></span>5008 Серо-синий</button>
+              </div>
+            </div>
+            <div class="ral-explorer__preview" id="pokrytiyaRalPreview">
+              <div class="ral-explorer__swatch" id="pokrytiyaRalSwatch" style="background:#293133;"></div>
+              <div style="min-width:0;">
+                <div style="font-size:15px; font-weight:700;" id="pokrytiyaRalTitle">RAL 7016 · Антрацитово-серый</div>
+                <div style="font-size:12px; color:var(--ink-2); margin-top:4px; line-height:1.4;" id="pokrytiyaRalMeta">Заказной порошок RAL K7: +5 раб. дн. к базовому сроку, доплата от 1 500 ₽ на весь объём заказа.</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:20px; padding:20px 24px; background:#ffffff; border:1px solid var(--ink); display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap;">
             <div style="max-width:68ch;">
-              <strong>Индивидуальный цвет по каталогу RAL K7 (+5 раб. дней):</strong>
-              <p style="margin:6px 0 0; font-size:13px; color:var(--ink-2);">
-                По NCS не работаем. Укажите 2–3 подходящих номера RAL K7 — мы проверим наличие порошка у поставщиков покрасочного цеха. Доплата за индивидуальную закупку порошка (от 1 500 ₽) начисляется на весь объём заказа. Металлик и перламутр рекомендуем сверять по физическому вееру.
+              <strong>Не уверены, как оттенок ляжет при освещении вашей ванной?</strong>
+              <p style="margin:6px 0 0; font-size:13px; color:var(--ink-2); line-height:1.5;">
+                Экран смартфона искажает металлик, перламутр и оттенки золота. Закажите наш физический веер покрытий SGIB — приложите живые металлические пластины прямо к вашей плитке и смесителям.
               </p>
             </div>
             <button type="button" class="btn btn--primary" id="buyVeerBtn">Заказать веер покрытий · 1 000 ₽</button>
@@ -2243,61 +2602,33 @@
         </div>
       </section>
 
-      <section class="section section--sheet">
+      <!-- 5. MOUNTING & CARE RULES -->
+      <section class="section" id="pokrytiya-care">
         <div class="wrap">
-          <h2 class="h2" style="margin-bottom:14px;">Нержавеющая сталь без окрашивания: 4 вида обработки</h2>
-          <p class="sec-head__sub" style="margin-bottom:20px;">Потяните ползунок влево или вправо, чтобы вживую сравнить ручное направленное сатинирование и равномерное матование стали AISI 304.</p>
-
-          <div class="compare-box" id="satinMatteCompare">
-            <div class="compare-box__head">
-              <strong style="font-size:14px;">Интерактивное сравнение фактур металла</strong>
-              <span style="font-size:12px; color:var(--ink-muted);">← Ручное сатинирование · Матование →</span>
-            </div>
-            <div class="compare-stage">
-              <img src="assets/img/matte_clean.webp" alt="Матование нержавеющей стали AISI 304">
-              <div class="compare-stage__top" id="compareTopLayer">
-                <img src="assets/img/satin_clean.webp" alt="Ручное сатинирование нержавеющей стали AISI 304">
-              </div>
-              <div class="compare-stage__divider" id="compareDivider">
-                <div class="compare-stage__knob" aria-hidden="true">⇄</div>
-              </div>
-              <div class="compare-stage__label compare-stage__label--left">Ручное сатинирование (блеск)</div>
-              <div class="compare-stage__label compare-stage__label--right">Матование (без бликов)</div>
-              <input type="range" min="5" max="95" value="50" id="satinMatteSlider" class="compare-stage__range" aria-label="Сравнение ручного сатинирования и матования нержавеющей стали">
+          <div class="sec-head" style="margin-bottom:20px;">
+            <div>
+              <h2 class="h2">Памятка по монтажу и уходу за металлом</h2>
+              <p class="sec-head__sub">Простые правила, с которыми полки AISI 304 и порошковое покрытие сохраняют идеальный вид годами.</p>
             </div>
           </div>
 
-          <div class="split-2" style="margin-top:24px;">
-            <div style="display:grid; grid-template-columns:1fr; gap:14px;">
-              <figure style="margin:0; border:1px solid var(--line); background:#fff;">
-                <img src="assets/img/satin_clean.webp" alt="Ручное сатинирование нержавеющей стали" style="width:100%; aspect-ratio:4/3; object-fit:cover;">
-                <figcaption style="padding:10px 14px; font-size:12px; color:var(--ink-2); border-top:1px solid var(--line);"><strong>Ручное сатинирование:</strong> направленная линейная шлифовка с мягким блеском</figcaption>
-              </figure>
-              <figure style="margin:0; border:1px solid var(--line); background:#fff;">
-                <img src="assets/img/matte_clean.webp" alt="Матование нержавеющей стали" style="width:100%; aspect-ratio:4/3; object-fit:cover;">
-                <figcaption style="padding:10px 14px; font-size:12px; color:var(--ink-2); border-top:1px solid var(--line);"><strong>Матование:</strong> равномерная ненаправленная мелкозернистая матовая текстура</figcaption>
-              </figure>
+          <div class="care-split">
+            <div class="care-box care-box--ok">
+              <div class="care-box__head">Правильно — безопасно для покрытия</div>
+              <ul>
+                <li><strong>Надевайте перчатки из комплекта</strong> при монтаже сатинированных и матовых полок, чтобы не оставлять монтажных следов.</li>
+                <li><strong>Защищайте полку В3 при укладке плитки:</strong> заклейте рабочую плоскость малярной плёнкой до завершения затирки и отделочных работ.</li>
+                <li><strong>Убирайте водный налёт мягкой микрофиброй</strong> с тёплой водой и нейтральным мыльным раствором (например, Fairy).</li>
+                <li><strong>Вытирайте насухо</strong> в регионах с очень жёсткой водой — как любую премиальную сантехнику.</li>
+              </ul>
             </div>
-            <div style="display:flex; flex-direction:column; gap:14px;">
-              <div style="padding:18px; background:#fff; border:1px solid var(--line);">
-                <h3 class="h3">1. Ручное сатинирование AISI 304</h3>
-                <p style="font-size:13px; color:var(--ink-2); margin:6px 0 0;">Направленная линейная шлифовка с мягким блеском. Для полок выполняется только вручную: мастер зачищает следы гибочного станка, сборка без сварки. Монтажные перчатки в комплекте.</p>
-              </div>
-              <div style="padding:18px; background:#fff; border:1px solid var(--line);">
-                <h3 class="h3">2. Матование нержавеющей стали</h3>
-                <p style="font-size:13px; color:var(--ink-2); margin:6px 0 0;">Равномерная ненаправленная мелкозернистая матовая текстура. Доступна для Полок В2, В3, В6, Полки 1 и Столика 5.</p>
-              </div>
-              <div style="padding:18px; background:#fff; border:1px solid var(--line);">
-                <h3 class="h3">3. Заводское сатинирование (для стеновых панелей)</h3>
-                <p style="font-size:13px; color:var(--ink-2); margin:6px 0 0;">Фабричная шлифовка плоского листа — не подходит для гнутых полок, но идеально для интерьерных стеновых панелей на заказ.</p>
-              </div>
-              <div style="padding:18px; background:#fff; border:1px solid var(--line);">
-                <h3 class="h3">4. Сатинирование + нитрид титана (золото)</h3>
-                <p style="font-size:13px; color:var(--ink-2); margin:6px 0 0;">Вакуумное износостойкое напыление поверх ручной шлифовки (срок 21 раб. день).</p>
-              </div>
-              <div style="padding:16px; background:var(--warn-bg); border:1px solid var(--warn-border); font-size:12px; color:var(--warn-ink); line-height:1.45;">
-                <strong>Памятка по монтажу и уходу:</strong> штукатурка, плиточный клей и краска не удаляются с сатинированной стали без повреждения поверхности — устанавливайте полки строго в перчатках из комплекта. Для уборки используйте мягкую микрофибру и нейтральный мыльный раствор; хлор, кислоты и абразивы запрещены.
-              </div>
+            <div class="care-box care-box--no">
+              <div class="care-box__head">Запрещено — повреждает металл</div>
+              <ul>
+                <li><strong>Штукатурка, плиточный клей и краска:</strong> не удаляются с сатинированной стали без повреждения шлифовки — снимайте их немедленно до высыхания.</li>
+                <li><strong>Хлор, кислоты и средства от налёта (Cillit и аналоги):</strong> вызывают химическую коррозию и пятна на нержавейке без возможности восстановления.</li>
+                <li><strong>Абразивные губки, порошки и жёсткие щётки:</strong> царапают направленную риску ручного сатинирования и стирают матовую фактуру.</li>
+              </ul>
             </div>
           </div>
         </div>
@@ -2828,18 +3159,153 @@
       }
     }
 
-    // Interactive Satin vs Matte slider on /pokrytiya
+    // Interactive 4x4 Finishes Compare Lab + Macro Zoom + RAL Explorer on /pokrytiya
     const smSlider = document.getElementById('satinMatteSlider');
     if (smSlider) {
       const topLayer = document.getElementById('compareTopLayer');
       const divider = document.getElementById('compareDivider');
-      const syncCompare = () => {
+      const stageEl = document.getElementById('compareStage');
+      const leftImg = document.getElementById('compareLeftImg');
+      const rightImg = document.getElementById('compareRightImg');
+      const leftLabel = document.getElementById('compareLeftLabel');
+      const rightLabel = document.getElementById('compareRightLabel');
+      const leftSel = document.getElementById('compareLeftSelect');
+      const rightSel = document.getElementById('compareRightSelect');
+      const diffGrid = document.getElementById('compareDiffGrid');
+      const zoomBtn = document.getElementById('compareZoomBtn');
+      const lbBtn = document.getElementById('compareLightboxBtn');
+      const presetBtns = Array.from(document.querySelectorAll('[data-compare-preset]'));
+
+      const findFinish = id => POKRYTIYA_LAB.find(x => x.id === id) || POKRYTIYA_LAB[0];
+
+      const syncSlider = () => {
         const v = Number(smSlider.value);
         if (topLayer) topLayer.style.clipPath = `inset(0 ${100 - v}% 0 0)`;
         if (divider) divider.style.left = `${v}%`;
       };
-      smSlider.addEventListener('input', syncCompare);
-      syncCompare();
+
+      const renderDiffCol = (f, sideLabel) => `
+        <div class="compare-diff-col">
+          <div class="compare-diff-col__head">
+            <span class="compare-diff-col__title">${esc(f.title)}</span>
+            <span class="compare-diff-col__tag">${esc(sideLabel)} · ${esc(f.priceTag)}</span>
+          </div>
+          <ul class="compare-diff-list">
+            <li><span>Вид и свет</span><strong>${esc(f.look)}</strong></li>
+            <li><span>На ощупь</span><strong>${esc(f.feel)}</strong></li>
+            <li><span>Следы и вода</span><strong>${esc(f.care)}</strong></li>
+            <li><span>Сборка</span><strong>${esc(f.build)}</strong></li>
+            <li><span>Срок и цена</span><strong>${esc(f.lead)}</strong></li>
+          </ul>
+        </div>
+      `;
+
+      const syncPair = () => {
+        const lf = findFinish(leftSel ? leftSel.value : 'satin');
+        const rf = findFinish(rightSel ? rightSel.value : 'matte');
+        if (leftImg) { leftImg.src = lf.img; leftImg.alt = lf.caption; }
+        if (rightImg) { rightImg.src = rf.img; rightImg.alt = rf.caption; }
+        if (leftLabel) leftLabel.innerHTML = `<strong>${esc(lf.shortTitle)}</strong><span>${esc(lf.shortNote)}</span>`;
+        if (rightLabel) rightLabel.innerHTML = `<strong>${esc(rf.shortTitle)}</strong><span>${esc(rf.shortNote)}</span>`;
+        if (diffGrid) diffGrid.innerHTML = renderDiffCol(lf, 'Слева') + renderDiffCol(rf, 'Справа');
+        const pairKey = `${lf.id}:${rf.id}`;
+        presetBtns.forEach(b => b.classList.toggle('is-active', b.dataset.comparePreset === pairKey));
+      };
+
+      smSlider.addEventListener('input', syncSlider);
+      if (leftSel) leftSel.addEventListener('change', syncPair);
+      if (rightSel) rightSel.addEventListener('change', syncPair);
+
+      presetBtns.forEach(b => {
+        b.addEventListener('click', () => {
+          const [lId, rId] = (b.dataset.comparePreset || 'satin:matte').split(':');
+          if (leftSel) leftSel.value = lId;
+          if (rightSel) rightSel.value = rId;
+          smSlider.value = '50';
+          syncSlider();
+          syncPair();
+        });
+      });
+
+      if (zoomBtn && stageEl) {
+        zoomBtn.addEventListener('click', () => {
+          const on = stageEl.classList.toggle('is-zoomed');
+          zoomBtn.classList.toggle('is-active', on);
+          zoomBtn.setAttribute('aria-pressed', String(on));
+          zoomBtn.textContent = on ? 'Общий план 1×' : 'Макро-лупа 2,2×';
+        });
+      }
+
+      if (lbBtn) {
+        lbBtn.addEventListener('click', () => {
+          const lf = findFinish(leftSel ? leftSel.value : 'satin');
+          const rf = findFinish(rightSel ? rightSel.value : 'matte');
+          const slides = [
+            { src: lf.img, caption: `Слева: ${lf.caption}` },
+            { src: rf.img, caption: `Справа: ${rf.caption}` }
+          ];
+          openLightbox(slides, 0);
+        });
+      }
+
+      // Smooth in-page anchors on /pokrytiya
+      document.querySelectorAll('[data-scroll-to]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const el = document.getElementById(btn.dataset.scrollTo);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      // Lightbox on the 4 finish showcase cards
+      const labSlides = POKRYTIYA_LAB.map(f => ({ src: f.img, caption: f.caption }));
+      document.querySelectorAll('[data-pokr-zoom]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openLightbox(labSlides, Number(btn.dataset.pokrZoom) || 0);
+        });
+      });
+
+      // Lightbox on single photos (wall panel, workshop proofs, RAL swatches)
+      document.querySelectorAll('[data-pokr-zoom-src]').forEach(el => {
+        el.addEventListener('click', () => {
+          openLightbox([{ src: el.dataset.pokrZoomSrc, caption: el.dataset.pokrZoomCap || '' }], 0);
+        });
+      });
+
+      // Live RAL K7 explorer on /pokrytiya
+      const ralInp = document.getElementById('pokrytiyaRalInput');
+      const ralSw = document.getElementById('pokrytiyaRalSwatch');
+      const ralTit = document.getElementById('pokrytiyaRalTitle');
+      const ralMeta = document.getElementById('pokrytiyaRalMeta');
+      const syncRalExplorer = () => {
+        if (!ralInp || !ralSw || !ralTit || !ralMeta) return;
+        const val = ralInp.value.trim();
+        const m = lookupRalK7(val);
+        if (m) {
+          ralSw.style.background = m.hex;
+          ralTit.textContent = `${m.code} · ${m.name}`;
+          const isBase = DATA.ralColors.some(r => r.code === m.code);
+          ralMeta.textContent = isBase
+            ? 'Это стандартный цвет SGIB — всегда в работе без доплаты за закупку порошка (срок 14 раб. дн.).'
+            : 'Заказной порошок RAL K7: +5 раб. дн. к базовому сроку, доплата от 1 500 ₽ на весь объём заказа.';
+        } else {
+          ralSw.style.background = 'conic-gradient(from 0deg, #c7372c, #d9a032, #387a52, #2b5a8a, #7b4b8a, #c7372c)';
+          ralTit.textContent = val ? `Код «${val}» — проверим по полному вееру RAL K7` : 'Введите 4 цифры кода RAL Classic K7';
+          ralMeta.textContent = 'Напишите 2–3 подходящих номера менеджеру — проверим наличие порошка у поставщиков цеха.';
+        }
+      };
+      if (ralInp) {
+        ralInp.addEventListener('input', syncRalExplorer);
+        document.querySelectorAll('[data-ral-sample]').forEach(ch => {
+          ch.addEventListener('click', () => {
+            ralInp.value = ch.dataset.ralSample;
+            syncRalExplorer();
+          });
+        });
+        syncRalExplorer();
+      }
+
+      syncSlider();
+      syncPair();
     }
 
     // Smooth scroll button to V3 calculator

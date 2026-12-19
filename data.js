@@ -129,7 +129,7 @@ window.SGIB_DATA = {
       finishes: [
         { id: 'powder', label: 'Порошковый муар', price: 9000, days: '14 раб. дн.', usesRal: true, urgentAllowed: true },
         { id: 'satin', label: 'Ручное сатинирование', price: 14000, days: '17 раб. дн.', usesRal: false, urgentAllowed: false, img: 'assets/img/v3_4.webp', note: 'Сборка гибом без сварки · монтажные перчатки в комплекте' },
-        { id: 'matte', label: 'Матование нержавеющей стали', price: 0, priceOnRequest: true, days: '14 раб. дн.', usesRal: false, urgentAllowed: false, img: 'assets/img/matte_clean.webp', note: 'Равномерная матовая текстура стали · стоимость подтверждается по размерам ниши' },
+        { id: 'matte', label: 'Матование нержавеющей стали', price: 0, priceOnRequest: true, days: '14 раб. дн.', usesRal: false, urgentAllowed: false, img: 'assets/img/finish_matte.webp', note: 'Равномерная матовая текстура стали · стоимость подтверждается по размерам ниши' },
         { id: 'titanium', label: 'Нитрид титана (золото)', price: 16000, days: '21 раб. дн.', usesRal: false, urgentAllowed: false, img: 'assets/img/v3_7.webp', note: 'Ручное сатинирование + вакуумное напыление под золото' }
       ],
       colorImages: {
@@ -228,7 +228,7 @@ window.SGIB_DATA = {
         { id: 'carbon_hidden', label: 'Углеродистая сталь · скрытый крепёж (сварка)', price: 0, priceOnRequest: true, days: '14 раб. дн.', usesRal: true, urgentAllowed: true, note: 'Новый сварной короб поверх плитки · высота бортика-стопера настраивается, глубина ≤200 мм (консольный вынос)' },
         { id: 'inox_powder', label: 'Нержавеющая сталь AISI 304 · порошковый муар', price: 9900, days: '14 раб. дн.', usesRal: true, urgentAllowed: true, note: 'Для влажной и душевой зоны · открытый или скрытый крепёж' },
         { id: 'satin', label: 'Нержавеющая сталь AISI 304 · ручное сатинирование', price: 12000, days: '17 раб. дн.', usesRal: false, urgentAllowed: false, img: 'assets/img/v2_satin_macro.webp', note: 'Сборка гибом без сварки (открытый крепёж) · монтажные перчатки в комплекте' },
-        { id: 'matte', label: 'Нержавеющая сталь AISI 304 · матование', price: 0, priceOnRequest: true, days: '14 раб. дн.', usesRal: false, urgentAllowed: false, img: 'assets/img/matte_clean.webp', note: 'Равномерная матовая текстура · стоимость подтверждается менеджером' }
+        { id: 'matte', label: 'Нержавеющая сталь AISI 304 · матование', price: 0, priceOnRequest: true, days: '14 раб. дн.', usesRal: false, urgentAllowed: false, img: 'assets/img/finish_matte.webp', note: 'Равномерная матовая текстура · стоимость подтверждается менеджером' }
       ],
       colorImages: {
         ral9005: 'assets/img/v2_0.webp',
@@ -555,8 +555,8 @@ window.SGIB_DATA = {
       finishes: [
         { id: 'carbon_powder', label: 'Углеродистая сталь · порошковый муар', price: 8000, days: '14 раб. дн.', usesRal: true },
         { id: 'inox_powder', label: 'Нержавеющая сталь · порошковый муар', price: 10000, days: '14 раб. дн.', usesRal: true, note: 'Подходит для влажных помещений · любой цвет RAL K7' },
-        { id: 'inox_satin', label: 'Нержавеющая сталь · ручное сатинирование', price: 0, priceOnRequest: true, days: '17 раб. дн.', usesRal: false, img: 'assets/img/satin_clean.webp', note: 'Направленная ручная шлифовка · стоимость подтверждается менеджером' },
-        { id: 'inox_matte', label: 'Нержавеющая сталь · матование', price: 0, priceOnRequest: true, days: '14 раб. дн.', usesRal: false, img: 'assets/img/matte_clean.webp', note: 'Мелкозернистая матовая текстура · стоимость подтверждается менеджером' }
+        { id: 'inox_satin', label: 'Нержавеющая сталь · ручное сатинирование', price: 0, priceOnRequest: true, days: '17 раб. дн.', usesRal: false, img: 'assets/img/finish_satin.webp', note: 'Направленная ручная шлифовка · стоимость подтверждается менеджером' },
+        { id: 'inox_matte', label: 'Нержавеющая сталь · матование', price: 0, priceOnRequest: true, days: '14 раб. дн.', usesRal: false, img: 'assets/img/finish_matte.webp', note: 'Мелкозернистая матовая текстура · стоимость подтверждается менеджером' }
       ],
       colorImages: {
         ral9005: 'assets/img/polka1_0.webp',
@@ -680,7 +680,7 @@ window.SGIB_DATA = {
         { id: 'carbon_powder', label: 'Углеродистая сталь · порошковый муар', priceAdd: 0, days: '14 раб. дн.', usesRal: true },
         { id: 'inox_powder', label: 'Нержавеющая сталь · порошковый муар (+15 000 ₽)', priceAdd: 15000, days: '17 раб. дн.', usesRal: true, note: 'Для влажных зон и террас · любой цвет RAL K7' },
         { id: 'inox_satin', label: 'Нержавеющая сталь · ручное сатинирование', priceAdd: 0, priceOnRequest: true, days: '17 раб. дн.', usesRal: false, img: 'assets/img/stolik5_satin.webp', note: 'Неокрашенная шлифованная нержавеющая сталь · стоимость по запросу' },
-        { id: 'inox_matte', label: 'Нержавеющая сталь · матование', priceAdd: 0, priceOnRequest: true, days: '14 раб. дн.', usesRal: false, img: 'assets/img/matte_clean.webp', note: 'Мелкозернистая матовая текстура · стоимость по запросу' }
+        { id: 'inox_matte', label: 'Нержавеющая сталь · матование', priceAdd: 0, priceOnRequest: true, days: '14 раб. дн.', usesRal: false, img: 'assets/img/finish_matte.webp', note: 'Мелкозернистая матовая текстура · стоимость по запросу' }
       ],
       colorImages: {
         ral9005: 'assets/img/stolik5_ral9005.webp',
