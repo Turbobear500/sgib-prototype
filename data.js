@@ -592,20 +592,26 @@ window.SGIB_DATA = {
       deliveryNote: 'СДЭК по РФ, Яндекс Доставка по СПб',
       badge: 'Коллаборация AV Interiors',
       badgeType: 'default',
-      hasColorSwitch: false,
+      hasColorSwitch: true,
       hasMountingHardware: true,
       defaultColor: 'ral9005',
       finishes: [
         { id: 'carbon', label: 'Углеродистая сталь · порошковый муар', price: 13700, days: '14 раб. дн.', usesRal: true },
         { id: 'inox', label: 'Нержавеющая сталь · порошковый муар', price: 18700, days: '14 раб. дн.', usesRal: true, note: 'Влагостойкое исполнение (+5 000 ₽)' }
       ],
-      colorImages: null,
+      colorImages: {
+        ral9005: 'assets/img/polka7_0.webp',
+        ral7037: 'assets/img/polka7_ral7037.webp',
+        ral9003: 'assets/img/polka7_ral9003.webp',
+        ral3020: 'assets/img/polka7_ral3020.webp',
+        ral1035: 'assets/img/polka7_ral1035.webp',
+        ral1036: 'assets/img/polka7_ral1036.webp',
+        gold: 'assets/img/polka7_gold.webp'
+      },
       gallery: [
-        { src: 'assets/img/polka7_0.webp', caption: 'Полка 7 × AV Interiors в интерьере' },
+        { src: 'assets/img/polka7_0.webp', caption: 'Полка 7 × AV Interiors в интерьере (RAL 9005)', isPrimaryStudio: true },
         { src: 'assets/img/polka7_1.webp', caption: 'Деталь геометрии и покрытия' }
       ],
-      hoverImg: 'assets/img/polka7_1.webp',
-      hoverAlt: 'Полка 7 (AV Interiors) — деталь конструкции',
       specs: [
         ['Габариты (В × Ш × Г)', '475 × 250 × 150 мм · Вес 4 кг (цена за 1 полку)'],
         ['Коллаборация', 'Совместная серия с архитектурной студией AV INTERIORS'],
