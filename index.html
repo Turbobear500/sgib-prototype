@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>SGIB — Металлические полки под плитку и мебель из стали (Прототип редизайна)</title>
+  <meta name="description" content="Интерактивный прототип нового сайта sgib.ru: Полка В3 с калькулятором ниши, перекраска изделий по RAL, раздел дизайнерам и обновлённый каталог.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23111111'/%3E%3Cpath d='M28 16H10V32H46A8 8 0 0 1 46 48H40A14 14 0 0 1 26 34V32A13 13 0 0 1 39 16H54' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!--
+THESIS: Architectural sheet-metal monograph & engineering configurator replacing a cluttered template store; the bent-steel line grammar carries both flagship Polka V3 precision and studio furniture authority.
+OWN-WORLD: Gallery white #FFFFFF, architectural sheet #F4F4F2, studio cyclorama #D4D4D4, RAL 9005 graphite #111111, hairline 1px grid rules, restrained RAL 3020 red #BB1E10, pinned brand typography Arial.
+STORY: Visitors immediately grasp custom-to-millimeter AISI 304 niche shelves and bent-steel furniture, test live RAL color switching and V3 niche calculation, and submit clean specifications with verified legal details.
+FIRST VIEWPORT: Asymmetric 52/48 split—monumental Arial H1, two sharp actions, 4-fact steel ledger on the left; full-bleed architectural shower niche with 5 floating SGIB V3 shelves on the right.
+FORM: Architectural Monograph & Interactive Configurator (brief-pinned brand identity from SGIB PDFs and Maria's Arial + RAL switcher directive).
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md.
+-->
+
+  <div class="proto-strip">
+    <div class="wrap proto-strip__inner">
+      <span>Интерактивный макет нового <strong>sgib.ru</strong> для согласования · живой сайт не изменён</span>
+      <div class="proto-strip__links">
+        <a href="#/">Главная</a>
+        <a href="#/polki-v-nishu">Калькулятор В3</a>
+        <a href="#/product/v3">Полка В3 (RAL)</a>
+        <a href="#/product/stolik-2">Столик 2 (6 RAL)</a>
+        <a href="#/product/v2">Полка В2 (видео)</a>
+        <a href="#/designers">Дизайнерам</a>
+        <a href="#/pokrytiya">Покрытия</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header" id="siteHeader"></header>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Мобильное меню"></nav>
+
+  <main id="app"></main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <div class="mobile-sticky-bar" id="mobileStickyBar"></div>
+
+  <div class="drawer-backdrop" id="cartBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Корзина заказа">
+    <div class="cart-drawer__head">
+      <strong style="font-size:17px;">Корзина заказа</strong>
+      <button type="button" id="closeCartBtn" aria-label="Закрыть корзину" style="font-size:22px; line-height:1;">×</button>
+    </div>
+    <div class="cart-drawer__body" id="cartDrawerBody"></div>
+    <div class="cart-drawer__foot" id="cartDrawerFoot"></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="calculator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
