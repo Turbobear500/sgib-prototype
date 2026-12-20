@@ -63,32 +63,51 @@
     titanium: { id: 'titanium', label: 'Сатинирование + нитрид титана', fixedBase: 16000, days: 21, usesRal: false, urgentAllowed: false }
   };
 
+  // Accurate isometric drawings traced from SGIB_Polka_V3_Konstruktiv.pdf
+  // Shelf top parallelogram: BL(24,24) -> BR(124,8) -> FR(156,20) -> FL(56,36)
+  // Painter's z-order: back wall -> right wall -> shelf top (+slot) -> left wall
   const SVGS = {
-    plate: `<svg viewBox="0 0 180 76" width="148" height="62" fill="none" stroke="#111" stroke-width="1.3" aria-hidden="true">
-      <polygon points="24,42 124,22 156,34 56,54" fill="#e2e2df"/>
-      <line x1="60" y1="41" x2="120" y2="29" stroke="#111" stroke-width="1.6"/>
-      <circle cx="122" cy="25" r="1.6" fill="#bb1e10" stroke="none"/>
+    plate: `<svg viewBox="0 0 180 82" width="152" height="68" fill="none" stroke="#111" stroke-width="1.25" stroke-linejoin="round" aria-hidden="true">
+      <polygon points="24,41 56,53 56,55.5 24,43.5" fill="#c7c7c3"/>
+      <polygon points="56,53 156,37 156,39.5 56,55.5" fill="#b8b8b3"/>
+      <polygon points="24,41 124,25 156,37 56,53" fill="#e8e8e5"/>
+      <line x1="56" y1="42" x2="88" y2="36.9" stroke="#111" stroke-width="1.7" stroke-linecap="round"/>
+      <line x1="94" y1="35.9" x2="126" y2="30.8" stroke="#111" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="123" cy="29.5" r="1.9" fill="#bb1e10" stroke="none"/>
     </svg>`,
-    g: `<svg viewBox="0 0 180 76" width="148" height="62" fill="none" stroke="#111" stroke-width="1.3" aria-hidden="true">
-      <polygon points="34,24 128,12 154,22 60,34" fill="#e2e2df"/>
-      <polygon points="34,24 60,34 60,62 34,52" fill="#d0d0cc"/>
-      <polygon points="60,34 154,22 154,50 60,62" fill="#d8d8d4"/>
-      <line x1="68" y1="25" x2="122" y2="18" stroke="#111" stroke-width="1.6"/>
-      <circle cx="80" cy="48" r="2" fill="#fff"/><circle cx="136" cy="40" r="2" fill="#fff"/>
+    g: `<svg viewBox="0 0 180 82" width="152" height="68" fill="none" stroke="#111" stroke-width="1.25" stroke-linejoin="round" aria-hidden="true">
+      <polygon points="24,24 124,8 124,44 24,60" fill="#d2d2ce"/>
+      <circle cx="36" cy="48" r="2.1" fill="#ffffff"/>
+      <circle cx="111" cy="36" r="2.1" fill="#ffffff"/>
+      <polygon points="56,36 156,20 156,22.2 56,38.2" fill="#b8b8b3"/>
+      <polygon points="24,24 124,8 156,20 56,36" fill="#e8e8e5"/>
+      <line x1="56" y1="25" x2="88" y2="19.9" stroke="#111" stroke-width="1.7" stroke-linecap="round"/>
+      <line x1="94" y1="18.9" x2="126" y2="13.8" stroke="#111" stroke-width="1.7" stroke-linecap="round"/>
     </svg>`,
-    p: `<svg viewBox="0 0 180 76" width="148" height="62" fill="none" stroke="#111" stroke-width="1.3" aria-hidden="true">
-      <polygon points="30,24 126,12 152,22 56,34" fill="#e2e2df"/>
-      <polygon points="30,24 56,34 56,62 30,52" fill="#d0d0cc"/>
-      <polygon points="126,12 152,22 152,50 126,40" fill="#c7c7c3"/>
-      <line x1="64" y1="25" x2="120" y2="18" stroke="#111" stroke-width="1.6"/>
-      <circle cx="43" cy="44" r="2" fill="#fff"/><circle cx="140" cy="34" r="2" fill="#fff"/>
+    p: `<svg viewBox="0 0 180 82" width="152" height="68" fill="none" stroke="#111" stroke-width="1.25" stroke-linejoin="round" aria-hidden="true">
+      <polygon points="124,8 156,20 156,50 124,38" fill="#c4c4c0"/>
+      <circle cx="145" cy="36" r="2.1" fill="#ffffff"/>
+      <polygon points="56,36 156,20 156,22.2 56,38.2" fill="#b8b8b3"/>
+      <polygon points="24,24 124,8 156,20 56,36" fill="#e8e8e5"/>
+      <line x1="56" y1="25" x2="88" y2="19.9" stroke="#111" stroke-width="1.7" stroke-linecap="round"/>
+      <line x1="94" y1="18.9" x2="126" y2="13.8" stroke="#111" stroke-width="1.7" stroke-linecap="round"/>
+      <polygon points="24,24 56,36 56,66 24,54" fill="#d6d6d2"/>
+      <circle cx="33" cy="44" r="2.1" fill="#ffffff"/>
+      <circle cx="48" cy="50" r="2.1" fill="#ffffff"/>
     </svg>`,
-    u3: `<svg viewBox="0 0 180 76" width="148" height="62" fill="none" stroke="#111" stroke-width="1.3" aria-hidden="true">
-      <polygon points="30,24 126,12 152,22 56,34" fill="#e2e2df"/>
-      <polygon points="30,24 56,34 56,62 30,52" fill="#c7c7c3"/>
-      <polygon points="56,34 152,22 152,50 56,62" fill="#dadad6"/>
-      <line x1="64" y1="25" x2="120" y2="18" stroke="#111" stroke-width="1.6"/>
-      <circle cx="43" cy="44" r="2" fill="#fff"/><circle cx="84" cy="48" r="2" fill="#fff"/><circle cx="134" cy="41" r="2" fill="#fff"/>
+    u3: `<svg viewBox="0 0 180 82" width="152" height="68" fill="none" stroke="#111" stroke-width="1.25" stroke-linejoin="round" aria-hidden="true">
+      <polygon points="24,24 124,8 124,38 24,54" fill="#c9c9c5"/>
+      <circle cx="72" cy="40" r="2" fill="#ffffff"/>
+      <circle cx="111" cy="34" r="2" fill="#ffffff"/>
+      <polygon points="124,8 156,20 156,50 124,38" fill="#bdbdb9"/>
+      <circle cx="145" cy="36" r="2" fill="#ffffff"/>
+      <polygon points="56,36 156,20 156,22.2 56,38.2" fill="#b8b8b3"/>
+      <polygon points="24,24 124,8 156,20 56,36" fill="#e8e8e5"/>
+      <line x1="56" y1="25" x2="88" y2="19.9" stroke="#111" stroke-width="1.7" stroke-linecap="round"/>
+      <line x1="94" y1="18.9" x2="126" y2="13.8" stroke="#111" stroke-width="1.7" stroke-linecap="round"/>
+      <polygon points="24,24 56,36 56,66 24,54" fill="#d6d6d2"/>
+      <circle cx="33" cy="44" r="2.1" fill="#ffffff"/>
+      <circle cx="48" cy="50" r="2.1" fill="#ffffff"/>
     </svg>`
   };
 
@@ -106,14 +125,65 @@
   }
 
   function fmt(n) {
-    return Number(n).toLocaleString('ru-RU') + ' ₽';
+    return Number(n).toLocaleString('ru-RU') + '\u00A0₽';
+  }
+
+  function pluralDays(n) {
+    const num = Math.abs(Math.round(Number(n) || 0));
+    if (num % 100 >= 11 && num % 100 <= 14) return `${num}\u00A0раб.\u00A0дн.`;
+    if (num % 10 === 1) return `${num}\u00A0раб.\u00A0день`;
+    return `${num}\u00A0раб.\u00A0дн.`;
+  }
+
+  function hexLuminance(hex) {
+    const m = String(hex || '').trim().replace('#', '');
+    if (!/^[0-9a-fA-F]{6}$/.test(m)) return 0;
+    const ch = [0, 2, 4].map(i => {
+      const c = parseInt(m.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  }
+
+  function bestContrastOnBg(hex) {
+    const l = hexLuminance(hex);
+    const crWhite = 1.05 / (l + 0.05);
+    const crBlack = (l + 0.05) / 0.05;
+    const crInk = (l + 0.05) / 0.0556; // #111111
+    if (crBlack >= crWhite) {
+      return { text: crInk >= 4.5 ? '#111111' : '#000000', isLight: true };
+    }
+    return { text: '#ffffff', isLight: false };
+  }
+
+  function extractRalCodes(raw) {
+    const str = String(raw || '');
+    const out = [];
+    const re = /(?:^|\D)([1-9]\d{3})(?!\d)/g;
+    let m;
+    while ((m = re.exec(str)) !== null) out.push(m[1]);
+    return out;
+  }
+
+  function normalizeRalKey(raw) {
+    if (window.SGIB_APP && typeof window.SGIB_APP.normalizeCustomRalKey === 'function') {
+      return window.SGIB_APP.normalizeCustomRalKey(raw);
+    }
+    const str = String(raw || '').trim().toLowerCase();
+    const codes = extractRalCodes(str);
+    if (codes.length) return 'ral_' + Array.from(new Set(codes)).sort().join('_');
+    return 'ral_' + str.replace(/\s+/g, '_');
   }
 
   function lookupRalK7(raw) {
-    const m = String(raw || '').match(/\b([1-9]\d{3})\b/);
-    if (!m) return null;
+    const codes = extractRalCodes(raw);
+    if (!codes.length) return null;
     const map = window.SGIB_DATA && window.SGIB_DATA.ralK7Map;
-    if (map && map[m[1]]) return { code: 'RAL ' + m[1], hex: map[m[1]][0], name: map[m[1]][1] };
+    for (let i = 0; i < codes.length; i++) {
+      if (map && map[codes[i]]) {
+        return { code: 'RAL ' + codes[i], hex: map[codes[i]][0], name: map[codes[i]][1] };
+      }
+    }
     return null;
   }
 
@@ -281,6 +351,7 @@
       : st.finish === 'ral_custom'
         ? `Свой цвет RAL K7: ${st.customRal.trim() || 'указать код'}`
         : f.label;
+    const tileParticipates = st.construct === 'g' && (st.repairStage === 'rough' || (st.repairStage === 'sides_tiled' && st.flushFront));
 
     return {
       construct: c,
@@ -288,6 +359,7 @@
       wProd,
       dProd,
       tTotal,
+      tileParticipates,
       steelMm,
       wallH,
       qty,
@@ -320,59 +392,77 @@
     const dP = Math.max(60, res.dProd);
     const tTot = res.tTotal || 0;
 
-    const maxW = 216, maxD = 96;
+    const maxW = 208, maxD = 92;
     const scale = Math.min(maxW / wN, maxD / Math.max(dN, dP));
-    const nW = Math.max(96, Math.round(wN * scale));
-    const nD = Math.max(54, Math.round(dN * scale));
-    const nx = Math.round((360 - nW) / 2);
-    const ny = 36;
+    const nW = Math.max(86, Math.round(wN * scale));
+    const nD = Math.max(52, Math.round(dN * scale));
+    const nx = Math.round((336 - nW) / 2);
+    const ny = 44;
 
-    const tilePx = (st.repairStage === 'rough' && tTot > 0) ? Math.min(12, Math.max(5, Math.round(tTot * scale))) : 0;
+    // Tile side layers appear ONLY for G-profile in rough stage (plate/p/u3 do not subtract side tile)
+    const showSideTiles = st.construct === 'g' && st.repairStage === 'rough' && tTot > 0;
+    const tilePx = showSideTiles ? Math.min(12, Math.max(5, Math.round(tTot * scale))) : 0;
     const hasSideGap = st.construct === 'g';
     const gapPx = hasSideGap ? 5 : 0;
     const rearGapPx = (st.rearGap && (st.construct === 'p' || st.construct === 'plate')) ? 6 : 0;
 
     const sLeft = nx + (st.construct === 'g' ? tilePx + gapPx : (st.construct === 'plate' ? 2 : 0));
     const sRight = nx + nW - (st.construct === 'g' ? tilePx + gapPx : (st.construct === 'plate' ? 2 : 0));
-    const sW = Math.max(44, sRight - sLeft);
+    const sW = Math.max(36, sRight - sLeft);
     const sTop = ny + rearGapPx;
-    const extraFront = (st.construct === 'g' && st.flushFront && st.repairStage === 'rough') ? Math.min(10, tilePx) : 0;
-    const sD = Math.max(36, Math.min(116, nD - rearGapPx + extraFront));
+    // Sync extraFront with compute(): G-profile + flushFront adds tTotal on BOTH rough AND sides_tiled
+    const extraFront = (st.construct === 'g' && st.flushFront && tTot > 0)
+      ? Math.min(10, Math.max(4, Math.round(tTot * scale)))
+      : 0;
+    const sD = Math.max(38, Math.min(112, nD - rearGapPx + extraFront));
 
     let fill = '#222224';
     let stroke = '#111111';
     let textOnShelf = '#ffffff';
+    let isLightShelf = false;
+
     if (st.finish === 'powder') {
       fill = res.ralObj.hex || '#141416';
-      if (res.ralObj.light) { stroke = '#888884'; textOnShelf = '#111111'; }
+      const tone = bestContrastOnBg(fill);
+      isLightShelf = tone.isLight;
+      textOnShelf = tone.text;
+      if (isLightShelf) stroke = '#6b6b67';
     } else if (st.finish === 'ral_custom') {
       const m = lookupRalK7(st.customRal);
       fill = m ? m.hex : '#5a5a56';
+      const tone = bestContrastOnBg(fill);
+      isLightShelf = tone.isLight;
+      textOnShelf = tone.text;
+      if (isLightShelf) stroke = '#6b6b67';
     } else if (st.finish === 'satin') {
       fill = 'url(#sgSatinGrad)';
       stroke = '#6d7074';
       textOnShelf = '#111111';
+      isLightShelf = true;
     } else if (st.finish === 'matte') {
       fill = '#c5c7ca';
       stroke = '#6d7074';
       textOnShelf = '#111111';
+      isLightShelf = true;
     } else if (st.finish === 'titanium') {
       fill = 'url(#sgTitanGrad)';
       stroke = '#8c6e2f';
       textOnShelf = '#111111';
+      isLightShelf = true;
     }
 
-    const slotY = sTop + Math.min(16, Math.round(sD * 0.28));
-    const slotColor = textOnShelf === '#111111' ? 'rgba(17,17,17,0.45)' : 'rgba(255,255,255,0.45)';
+    const slotY = sTop + Math.min(14, Math.max(8, Math.round(sD * 0.24)));
+    const slotColor = isLightShelf ? 'rgba(17,17,17,0.48)' : 'rgba(255,255,255,0.52)';
+    const slotPad = Math.min(14, Math.max(6, Math.round(sW * 0.14)));
     let slotsSvg = '';
-    if (wP > 500) {
-      const segW = Math.max(14, Math.round((sW - 36) / 2));
+    if (wP > 500 && sW >= 54) {
+      const segW = Math.max(12, Math.round((sW - slotPad * 2 - 8) / 2));
       slotsSvg = `
-        <rect x="${sLeft + 14}" y="${slotY}" width="${segW}" height="3" rx="1.5" fill="${slotColor}"/>
-        <rect x="${sLeft + 22 + segW}" y="${slotY}" width="${segW}" height="3" rx="1.5" fill="${slotColor}"/>
+        <rect x="${sLeft + slotPad}" y="${slotY}" width="${segW}" height="3" rx="1.5" fill="${slotColor}"/>
+        <rect x="${sLeft + slotPad + segW + 8}" y="${slotY}" width="${segW}" height="3" rx="1.5" fill="${slotColor}"/>
       `;
     } else {
-      slotsSvg = `<rect x="${sLeft + 14}" y="${slotY}" width="${Math.max(16, sW - 28)}" height="3" rx="1.5" fill="${slotColor}"/>`;
+      slotsSvg = `<rect x="${sLeft + slotPad}" y="${slotY}" width="${Math.max(14, sW - slotPad * 2)}" height="3" rx="1.5" fill="${slotColor}"/>`;
     }
 
     let flangeSvg = '';
@@ -399,11 +489,35 @@
       `;
     }
 
-    const dimBotY = ny + Math.max(nD, sD + rearGapPx) + 22;
-    const dimRightX = nx + nW + 24;
+    // Adaptive shelf label so narrow niches (e.g., 140x200) never overflow shelf rect
+    const cx = sLeft + sW / 2;
+    let shelfLabelSvg = '';
+    if (sW >= 114) {
+      shelfLabelSvg = `
+        <text x="${cx}" y="${sTop + Math.round(sD * 0.68)}" text-anchor="middle" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" fill="${textOnShelf}">
+          ${wP} × ${dP} мм · ${res.steelMm} мм
+        </text>`;
+    } else if (sW >= 62) {
+      const midY = sTop + Math.max(26, Math.round(sD * 0.56));
+      shelfLabelSvg = `
+        <text x="${cx}" y="${midY}" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="${textOnShelf}">${wP}×${dP}</text>
+        <text x="${cx}" y="${midY + 11}" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="700" fill="${textOnShelf}">лист ${res.steelMm} мм</text>`;
+    } else {
+      const pillW = 94;
+      const pillH = 18;
+      const pillX = Math.max(8, Math.min(352 - pillW, cx - pillW / 2));
+      const pillY = sTop + Math.round(sD * 0.52);
+      shelfLabelSvg = `
+        <rect x="${pillX}" y="${pillY}" width="${pillW}" height="${pillH}" fill="#ffffff" stroke="#111111" stroke-width="0.9"/>
+        <text x="${pillX + pillW / 2}" y="${pillY + 12.5}" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#111111">${wP}×${dP} · ${res.steelMm} мм</text>`;
+    }
+
+    const dimBotY = ny + Math.max(nD, sD + rearGapPx) + 18;
+    const dimRightX = Math.min(nx + nW + 20, 304);
+    const nicheCx = nx + nW / 2;
 
     return `
-      <svg class="calc-blueprint__svg" viewBox="0 0 360 198" role="img" aria-label="Динамический чертёж ниши ${wN}×${dN} мм и полки ${wP}×${dP} мм">
+      <svg class="calc-blueprint__svg" viewBox="0 0 360 208" role="img" aria-label="Динамический чертёж ниши ${wN}×${dN} мм и полки ${wP}×${dP} мм">
         <defs>
           <pattern id="sgWallHatch" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
             <line x1="0" y1="0" x2="0" y2="6" stroke="#c7c7c2" stroke-width="1.2"/>
@@ -428,22 +542,19 @@
         <rect x="${sLeft}" y="${sTop}" width="${sW}" height="${sD}" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>
         ${slotsSvg}
         ${flangeSvg}
+        ${shelfLabelSvg}
 
-        <text x="${sLeft + sW / 2}" y="${sTop + Math.round(sD * 0.68)}" text-anchor="middle" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" fill="${textOnShelf}">
-          ${wP} × ${dP} мм · ${res.steelMm} мм
-        </text>
-
-        <line x1="${nx}" y1="15" x2="${nx + nW}" y2="15" stroke="#111111" stroke-width="1"/>
-        <line x1="${nx}" y1="11" x2="${nx}" y2="21" stroke="#111111" stroke-width="1"/>
-        <line x1="${nx + nW}" y1="11" x2="${nx + nW}" y2="21" stroke="#111111" stroke-width="1"/>
-        <text x="180" y="12" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#111111">
-          Ниша: ${wN} мм${tilePx ? ' (плитка+клей ' + tTot + ' мм)' : ''}
+        <line x1="${nx}" y1="22" x2="${nx + nW}" y2="22" stroke="#111111" stroke-width="1"/>
+        <line x1="${nx}" y1="18" x2="${nx}" y2="26" stroke="#111111" stroke-width="1"/>
+        <line x1="${nx + nW}" y1="18" x2="${nx + nW}" y2="26" stroke="#111111" stroke-width="1"/>
+        <text x="${nicheCx}" y="13" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#111111">
+          Ниша: ${wN} мм${tilePx ? ' (плитка+клей ' + tTot + ' мм)' : (extraFront ? ' (выступ +' + tTot + ' мм)' : '')}
         </text>
 
         <line x1="${sLeft}" y1="${dimBotY}" x2="${sLeft + sW}" y2="${dimBotY}" stroke="#bb1e10" stroke-width="1.1"/>
         <line x1="${sLeft}" y1="${dimBotY - 4}" x2="${sLeft}" y2="${dimBotY + 4}" stroke="#bb1e10" stroke-width="1.1"/>
         <line x1="${sLeft + sW}" y1="${dimBotY - 4}" x2="${sLeft + sW}" y2="${dimBotY + 4}" stroke="#bb1e10" stroke-width="1.1"/>
-        <text x="180" y="${dimBotY + 14}" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#bb1e10">
+        <text x="${nicheCx}" y="${dimBotY + 14}" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#bb1e10">
           Чистая полка: ${wP} мм${hasSideGap ? ' (зазоры по 3 мм)' : (rearGapPx ? ' (слив 5 мм сзади)' : '')}
         </text>
 
@@ -490,14 +601,14 @@
       <table>
         <tr><td>Стадия ремонта</td><td>${esc(stageText)}</td></tr>
         <tr><td>Размер ниши (Ш × Г)</td><td>${st.wNiche} × ${st.dNiche} мм</td></tr>
-        <tr><td>Толщина плитки + клея</td><td>${st.tTile} + ${st.tGlue} = ${res.tTotal} мм</td></tr>
+        ${res.tileParticipates ? `<tr><td>Толщина плитки + клея</td><td>${st.tTile} + ${st.tGlue} = ${res.tTotal} мм</td></tr>` : ''}
         <tr><td>Чистый размер полки (Ш × Г)</td><td>${res.wProd} × ${res.dProd} мм</td></tr>
         <tr><td>Формула ширины</td><td>${esc(res.formulaText)}</td></tr>
         <tr><td>Формула глубины</td><td>${esc(res.depthNote)}</td></tr>
         <tr><td>Материал и толщина листа</td><td>Нержавеющая сталь AISI 304 · ${res.steelMm} мм</td></tr>
         <tr><td>Монтажная стенка</td><td>${esc(res.wallH)}</td></tr>
-        <tr><td>Количество и срок</td><td>${res.qty} шт. · ${res.leadDays} раб. дн.</td></tr>
-        <tr><td>Ориентировочная стоимость</td><td>${res.isPriceOnRequest ? 'По запросу' : fmt(res.totalPrice)}${res.orderExtra ? ' (вкл. порошок RAL K7 от 1 500 ₽)' : ''}</td></tr>
+        <tr><td>Количество и срок</td><td>${res.qty} шт. · ${pluralDays(res.leadDays)}</td></tr>
+        <tr><td>${res.isEstimateOnly ? 'Ориентировочная стоимость' : 'Стоимость изделий'}</td><td>${res.isPriceOnRequest ? 'По запросу' : (res.isEstimateOnly ? 'ориент. ' : '') + fmt(res.totalPrice)}${res.orderExtra ? ' (вкл. порошок RAL K7 от 1\u00A0500\u00A0₽)' : ''}</td></tr>
       </table>
       <div class="box">
         <strong>Чек-лист для плиточника перед монтажом:</strong>
@@ -523,18 +634,40 @@
     doc.open();
     doc.write(html);
     doc.close();
+    const prevFocus = document.activeElement;
     setTimeout(() => {
       try {
         frame.contentWindow.focus();
         frame.contentWindow.print();
       } catch (e) { /* headless fallback */ }
+      if (prevFocus && typeof prevFocus.focus === 'function') {
+        try { prevFocus.focus({ preventScroll: true }); } catch (_) {}
+      }
     }, 120);
     window.SGIB_APP.toast('Чертёж-задание для плиточника готов — сохраните как PDF в окне печати');
   }
 
-  window.mountV3Calculator = function (rootEl) {
+  window.mountV3Calculator = function (rootEl, initOpts) {
     if (!rootEl) return;
     const state = createState();
+    const opts = initOpts || {};
+
+    if (opts.initialFinish && FINISHES[opts.initialFinish]) {
+      state.finish = opts.initialFinish;
+      if (!FINISHES[state.finish].urgentAllowed) state.urgent = false;
+    }
+    if (opts.initialRal) {
+      const m = lookupRalK7(opts.initialRal);
+      const baseMatch = m && window.SGIB_DATA.ralColors.find(r => r.code === m.code);
+      if (baseMatch) {
+        state.finish = 'powder';
+        state.ralId = baseMatch.id;
+      } else {
+        state.finish = 'ral_custom';
+        state.customRal = m ? m.code : String(opts.initialRal).trim();
+        state.urgent = false;
+      }
+    }
 
     // Build static 2-column shell ONCE so updating summary never wipes focused inputs!
     rootEl.innerHTML = `
@@ -547,15 +680,43 @@
     const formCol = rootEl.querySelector('#calcFormCol');
     const summaryCol = rootEl.querySelector('#calcSummaryCol');
 
+    function normalizeNumericState() {
+      const nQty = clamp(Math.round(Number(state.qty) || 1), 1, 10);
+      const nTile = clamp(Math.round(Number(state.tTile) || 0), 0, 30);
+      const nGlue = clamp(Math.round(Number(state.tGlue) || 0), 0, 20);
+      state.qty = nQty;
+      state.tTile = nTile;
+      state.tGlue = nGlue;
+      [['qty', nQty], ['tTile', nTile], ['tGlue', nGlue]].forEach(([k, v]) => {
+        const el = formCol.querySelector(`[data-field="${k}"]`);
+        if (el && el.value !== String(v)) el.value = v;
+      });
+      updateFlushMmLabel();
+    }
+
+    function validateCustomRalOrWarn() {
+      if (state.finish === 'ral_custom' && !state.customRal.trim()) {
+        const inp = formCol.querySelector('[data-field="customRal"]');
+        if (inp) {
+          inp.classList.add('is-invalid');
+          inp.focus();
+        }
+        window.SGIB_APP.toast('Укажите 1–3 номера цвета по каталогу RAL K7 (например, RAL 7032)');
+        return false;
+      }
+      return true;
+    }
+
     function updateMobileCalcBar(res) {
       const sticky = document.getElementById('mobileStickyBar');
       if (!sticky) return;
-      sticky.classList.add('is-active');
-      document.body.classList.add('has-sticky-bar');
+      sticky.classList.remove('mobile-sticky-bar--pdp');
+      sticky.classList.add('is-active', 'mobile-sticky-bar--calc');
+      document.body.classList.add('has-sticky-bar', 'has-sticky-bar--calc');
       sticky.innerHTML = `
         <div class="tabular">
           <div style="font-size:12px; color:var(--ink-muted);">Полка В3 · ${res.wProd} × ${res.dProd} мм (${res.qty} шт.)</div>
-          <strong style="font-size:17px;">${res.isPriceOnRequest ? 'По запросу' : fmt(res.totalPrice)}</strong>
+          <strong style="font-size:17px;">${res.isPriceOnRequest ? 'По запросу' : (res.isEstimateOnly ? 'ориент. ' : '') + fmt(res.totalPrice)}</strong>
         </div>
         <button type="button" class="btn btn--primary btn--sm" id="stickyToCalcSummary">К итогу</button>
       `;
@@ -573,6 +734,14 @@
       } else {
         holder.innerHTML = '';
       }
+    }
+
+    function updateFlushMmLabel() {
+      const el = formCol.querySelector('#calcFlushMm');
+      if (!el) return;
+      const tT = Math.max(0, Number(state.tTile) || 0);
+      const tG = Math.max(0, Number(state.tGlue) || 0);
+      el.textContent = `+${tT + tG}\u00A0мм`;
     }
 
     function renderSummary() {
@@ -601,7 +770,7 @@
           </div>
         </div>
 
-        <div class="calc-summary__body">
+        <div class="calc-summary__scroll">
           ${res.errors.length ? `<div class="alert-box alert-box--error">${res.errors.map(esc).join('<br>')}</div>` : ''}
           ${res.warnings.length ? `
             <div class="alert-box">
@@ -622,7 +791,7 @@
             ${renderLiveBlueprintSvg(state, res)}
             <div class="calc-blueprint__legend">
               <span><i class="calc-blueprint__dot" style="background:#bb1e10;"></i>Стенка крепления / зазор 3 мм</span>
-              ${state.repairStage === 'rough' && res.tTotal ? '<span><i class="calc-blueprint__dot" style="background:#e6dfd3;border:1px solid #b9ad99;"></i>Плитка + клей</span>' : ''}
+              ${state.construct === 'g' && state.repairStage === 'rough' && res.tTotal ? '<span><i class="calc-blueprint__dot" style="background:#e6dfd3;border:1px solid #b9ad99;"></i>Плитка + клей</span>' : ''}
               ${res.wProd > 500 ? '<span>• Перемычки жёсткости (лист 3 мм)</span>' : ''}
             </div>
           </div>
@@ -635,10 +804,43 @@
             <div class="spec-row"><span>Стенка крепления</span><span>${esc(res.wallH)}</span></div>
             <div class="spec-row"><span>Количество</span><span>${res.qty} шт.${res.isPriceOnRequest ? '' : ' × ' + fmt(res.unitPrice)}</span></div>
             ${res.orderExtra ? `<div class="spec-row"><span>Закупка порошка RAL K7</span><span>от +${fmt(res.orderExtra)} на заказ</span></div>` : ''}
-            <div class="spec-row"><span>Срок производства</span><span>${res.leadDays} раб. дн.${res.urgentEffective ? ' (срочно)' : ''}</span></div>
+            <div class="spec-row"><span>Срок производства</span><span>${pluralDays(res.leadDays)}${res.urgentEffective ? ' (срочно)' : ''}</span></div>
             <div class="spec-row"><span>Комплектация</span><span>Саморезы${state.finish === 'satin' || state.finish === 'titanium' ? ' + перчатки' : ''}</span></div>
           </div>
 
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button type="button" class="btn btn--outline btn--sm btn--block" id="calcCopyTg" ${res.errors.length ? 'disabled' : ''}>
+              Скопировать спецификацию для менеджера
+            </button>
+            <button type="button" class="btn btn--outline btn--sm btn--block" id="calcPrintSheet" ${res.errors.length ? 'disabled' : ''}>
+              Чертёж-задание плиточнику (PDF / печать)
+            </button>
+          </div>
+
+          <div style="border-top:1px solid var(--line); padding-top:14px;">
+            ${canMatchUpsell ? `
+              <div style="font-size:12px; font-weight:700; margin-bottom:10px;">
+                Добавить в том же цвете (${esc(upsellColorLabel)}):
+              </div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px;">
+                  <span>Держатель бумаги #1 · <strong class="tabular">6\u00A0500\u00A0₽</strong></span>
+                  <button type="button" class="btn btn--sm btn--outline" data-upsell="holder-1">+ Добавить</button>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px;">
+                  <span>Полка В4 (500 мм) · <strong class="tabular">7\u00A0500\u00A0₽</strong></span>
+                  <button type="button" class="btn btn--sm btn--outline" data-upsell="v4">+ Добавить</button>
+                </div>
+              </div>
+            ` : `
+              <div style="font-size:12px; color:var(--ink-2); line-height:1.45;">
+                <strong>Аксессуары в комплект:</strong> Держатель бумаги #1 и Полка В4 выпускаются в порошковом окрашивании — их можно подобрать в контрастном или нейтральном оттенке RAL в каталоге ванной.
+              </div>
+            `}
+          </div>
+        </div>
+
+        <div class="calc-summary__foot">
           <div class="calc-total tabular">
             <div>
               <div style="font-size:12px; color:var(--ink-muted);">${res.isPriceOnRequest ? 'Стоимость' : (res.isEstimateOnly ? 'Ориентировочно итого' : 'Итого за изделия')}</div>
@@ -654,43 +856,13 @@
               Точную стоимость нестандартных габаритов, матования или индивидуального порошка RAL K7 инженер подтвердит до оплаты.
             </div>
             <div class="review-note">
-              <strong>Для согласования с Марией:</strong> уточнить точную сетку цен свыше 400×200 мм, прайс Пластины (ориентир 8 000 ₽), матования и доплаты RAL K7 (от 1 500 ₽ по счёту цеха).
+              <strong>Для согласования с Марией:</strong> уточнить сетку цен свыше 400×200 мм, прайс матования и доплаты RAL K7 (от 1\u00A0500\u00A0₽ по счёту цеха).
             </div>
           ` : ''}
 
-          <div style="display:flex; flex-direction:column; gap:10px;">
-            <button type="button" class="btn btn--primary btn--block" id="calcAddCart" ${res.errors.length ? 'disabled' : ''}>
-              ${res.isCustomReview ? 'Отправить спецификацию на расчёт' : 'Добавить расчёт в корзину'}
-            </button>
-            <button type="button" class="btn btn--outline btn--block" id="calcCopyTg" ${res.errors.length ? 'disabled' : ''}>
-              Скопировать спецификацию для менеджера
-            </button>
-            <button type="button" class="btn btn--ghost btn--block" id="calcPrintSheet" style="border:1px solid var(--line);" ${res.errors.length ? 'disabled' : ''}>
-              Чертёж-задание плиточнику (PDF / печать)
-            </button>
-          </div>
-
-          <div style="border-top:1px solid var(--line); padding-top:14px;">
-            ${canMatchUpsell ? `
-              <div style="font-size:12px; font-weight:700; margin-bottom:10px;">
-                Добавить в том же цвете (${esc(upsellColorLabel)}):
-              </div>
-              <div style="display:flex; flex-direction:column; gap:8px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px;">
-                  <span>Держатель бумаги #1 · <strong class="tabular">6 500 ₽</strong></span>
-                  <button type="button" class="btn btn--sm btn--outline" data-upsell="holder-1">+ Добавить</button>
-                </div>
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px;">
-                  <span>Полка В4 (500 мм) · <strong class="tabular">7 500 ₽</strong></span>
-                  <button type="button" class="btn btn--sm btn--outline" data-upsell="v4">+ Добавить</button>
-                </div>
-              </div>
-            ` : `
-              <div style="font-size:12px; color:var(--ink-2); line-height:1.45;">
-                <strong>Аксессуары в комплект:</strong> Держатель бумаги #1 и Полка В4 выпускаются в порошковом окрашивании — их можно подобрать в контрастном или нейтральном оттенке RAL в каталоге ванной.
-              </div>
-            `}
-          </div>
+          <button type="button" class="btn btn--primary btn--block" id="calcAddCart" ${res.errors.length ? 'disabled' : ''}>
+            ${res.isCustomReview ? 'Отправить спецификацию на расчёт' : 'Добавить расчёт в корзину'}
+          </button>
         </div>
       `;
 
@@ -699,7 +871,7 @@
         btn.addEventListener('click', () => {
           if (state.repairStage !== 'rough') return;
           state.construct = btn.dataset.switch;
-          renderForm();
+          renderForm(`[data-construct="${state.construct}"]`);
           renderSummary();
         });
       });
@@ -707,38 +879,42 @@
       const addBtn = summaryCol.querySelector('#calcAddCart');
       if (addBtn) {
         addBtn.addEventListener('click', () => {
-          if (state.finish === 'ral_custom' && !state.customRal.trim()) {
-            const inp = formCol.querySelector('[data-field="customRal"]');
-            if (inp) {
-              inp.classList.add('is-invalid');
-              inp.focus();
-            }
-            window.SGIB_APP.toast('Укажите 1–3 номера цвета по каталогу RAL K7 (например, RAL 7032)');
+          if (!validateCustomRalOrWarn()) return;
+          normalizeNumericState();
+          const curRes = compute(state);
+          if (curRes.errors.length) {
+            renderSummary();
             return;
           }
-          const customKey = state.finish === 'ral_custom'
-            ? state.customRal.trim().toLowerCase().replace(/\s+/g, '_')
-            : state.ralId;
+          const ralNormKey = state.finish === 'ral_custom' ? normalizeRalKey(state.customRal) : '';
+          const customKey = state.finish === 'ral_custom' ? ralNormKey : state.ralId;
           const opts = [
-            `Ниша: ${state.wNiche}×${state.dNiche} мм (плитка+клей ${res.tTotal} мм)`,
-            `Чистый размер: ${res.wProd}×${res.dProd} мм · сталь AISI 304 (${res.steelMm} мм)`,
-            `Глубина: ${res.depthNote}`,
-            `Покрытие: ${res.finishSummaryPlain}`,
-            `Срок: ${res.urgentEffective ? 'Срочно 7 раб. дн. (+30%)' : res.leadDays + ' раб. дн.'}`
+            curRes.tileParticipates
+              ? `Ниша: ${state.wNiche}×${state.dNiche} мм (плитка+клей ${curRes.tTotal} мм)`
+              : `Ниша: ${state.wNiche}×${state.dNiche} мм`,
+            `Чистый размер: ${curRes.wProd}×${curRes.dProd} мм · сталь AISI 304 (${curRes.steelMm} мм)`,
+            curRes.depthNote.startsWith('Глубина:') ? curRes.depthNote : `Глубина: ${curRes.depthNote}`,
+            `Покрытие: ${curRes.finishSummaryPlain}`,
+            `Срок: ${curRes.urgentEffective ? 'Срочно 7 раб. дн. (+30%)' : pluralDays(curRes.leadDays)}`
           ];
-          if (res.orderExtra) {
-            opts.push(`Индивидуальный порошок RAL K7: от +${fmt(res.orderExtra)} на заказ`);
+          if (curRes.orderExtra) {
+            opts.push(`Индивидуальный порошок RAL K7: от +${fmt(curRes.orderExtra)} на заказ`);
+          }
+          if (curRes.isEstimateOnly && !curRes.isPriceOnRequest) {
+            opts.push('Ориентировочный расчёт — инженер подтвердит точную цену до оплаты');
           }
           window.SGIB_APP.addToCart({
-            key: `v3-${state.construct}-${res.wProd}x${res.dProd}-${state.finish}-${customKey}-${res.urgentEffective}`,
-            sku: `SG-BN-V3-${res.construct.code}-${res.wProd}x${res.dProd}`,
-            name: `Полка В3 (${res.construct.name}, ${res.wProd}×${res.dProd} мм)`,
-            price: res.unitPrice,
-            priceOnRequest: res.isPriceOnRequest,
-            orderExtra: res.orderExtra,
-            orderExtraLabel: res.orderExtra ? 'Закупка порошка RAL K7 (от 1 500 ₽, по счёту цеха)' : '',
-            qty: res.qty,
-            img: res.previewImg,
+            key: `v3-${state.construct}-${curRes.wProd}x${curRes.dProd}-${state.finish}-${customKey}-${curRes.urgentEffective}`,
+            sku: `SG-BN-V3-${curRes.construct.code}-${curRes.wProd}x${curRes.dProd}`,
+            name: `Полка В3 (${curRes.construct.name}, ${curRes.wProd}×${curRes.dProd} мм)`,
+            price: curRes.unitPrice,
+            priceOnRequest: curRes.isPriceOnRequest,
+            isEstimateOnly: curRes.isEstimateOnly,
+            orderExtra: curRes.orderExtra,
+            customRalKey: ralNormKey,
+            orderExtraLabel: curRes.orderExtra ? 'Закупка порошка RAL K7 (от 1\u00A0500\u00A0₽, по счёту цеха)' : '',
+            qty: curRes.qty,
+            img: curRes.previewImg,
             options: opts
           });
         });
@@ -747,17 +923,26 @@
       const copyBtn = summaryCol.querySelector('#calcCopyTg');
       if (copyBtn) {
         copyBtn.addEventListener('click', () => {
+          if (!validateCustomRalOrWarn()) return;
+          normalizeNumericState();
+          const curRes = compute(state);
+          if (curRes.errors.length) {
+            renderSummary();
+            return;
+          }
           const text = [
             `Запрос расчёта SGIB Полка В3:`,
             `• Стадия ремонта: ${state.repairStage === 'rough' ? 'Черновая ниша' : (state.repairStage === 'sides_tiled' ? 'Боковые в плитке, задняя черновая' : 'Плитка на всех стенах')}`,
-            `• Конструктив: ${res.construct.name}`,
-            `• Ниша: ${state.wNiche}×${state.dNiche} мм (плитка+клей ${res.tTotal} мм)`,
-            `• Чистый размер полки: ${res.wProd}×${res.dProd} мм (сталь AISI 304, ${res.steelMm} мм)`,
-            `• Расчёт глубины: ${res.depthNote}`,
-            `• Покрытие: ${res.finishSummaryPlain}`,
-            `• Количество: ${res.qty} шт.`,
-            `• Срок: ${res.leadDays} раб. дн.${res.urgentEffective ? ' (СРОЧНО +30%)' : ''}`,
-            `• Стоимость: ${res.isPriceOnRequest ? 'по запросу' : fmt(res.totalPrice)}${res.orderExtra ? ' (вкл. ориентир закупки порошка от 1 500 ₽)' : ''}`
+            `• Конструктив: ${curRes.construct.name}`,
+            curRes.tileParticipates
+              ? `• Ниша: ${state.wNiche}×${state.dNiche} мм (плитка+клей ${curRes.tTotal} мм)`
+              : `• Ниша: ${state.wNiche}×${state.dNiche} мм`,
+            `• Чистый размер полки: ${curRes.wProd}×${curRes.dProd} мм (сталь AISI 304, ${curRes.steelMm} мм)`,
+            `• Расчёт глубины: ${curRes.depthNote}`,
+            `• Покрытие: ${curRes.finishSummaryPlain}`,
+            `• Количество: ${curRes.qty} шт.`,
+            `• Срок: ${pluralDays(curRes.leadDays)}${curRes.urgentEffective ? ' (СРОЧНО +30%)' : ''}`,
+            `• Стоимость: ${curRes.isPriceOnRequest ? 'по запросу' : (curRes.isEstimateOnly ? 'ориент. ' : '') + fmt(curRes.totalPrice)}${curRes.orderExtra ? ' (вкл. ориентир закупки порошка от 1\u00A0500\u00A0₽)' : ''}`
           ].join('\n');
           window.SGIB_APP.copyText(text, 'Спецификация скопирована — готова к отправке менеджеру');
         });
@@ -765,25 +950,43 @@
 
       const printBtn = summaryCol.querySelector('#calcPrintSheet');
       if (printBtn) {
-        printBtn.addEventListener('click', () => printTilerSheet(state, res));
+        printBtn.addEventListener('click', () => {
+          if (!validateCustomRalOrWarn()) return;
+          normalizeNumericState();
+          const curRes = compute(state);
+          if (curRes.errors.length) {
+            renderSummary();
+            return;
+          }
+          printTilerSheet(state, curRes);
+        });
       }
 
       summaryCol.querySelectorAll('[data-upsell]').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (isCustomRal && !validateCustomRalOrWarn()) return;
           const prod = btn.dataset.upsell === 'holder-1' ? pHolder1 : pV4;
           if (!prod) return;
           const uImg = (isPowder && prod.colorImages && prod.colorImages[state.ralId])
             ? prod.colorImages[state.ralId]
             : prod.gallery[0].src;
-          const uKey = isCustomRal ? `custom_${state.customRal.trim().toLowerCase()}` : state.ralId;
+          const ralNormKey = isCustomRal ? normalizeRalKey(state.customRal) : '';
+          const uKey = isCustomRal ? `custom_${ralNormKey}` : state.ralId;
+          const uOpts = [`Цвет: ${upsellColorLabel}`, `Габариты: ${prod.dims}`];
+          if (isCustomRal) {
+            uOpts.push('Индивидуальный порошок RAL K7: от +1\u00A0500\u00A0₽ на заказ (одна закупка на один код RAL)');
+          }
           window.SGIB_APP.addToCart({
             key: `${prod.id}-${uKey}`,
             sku: prod.sku,
             name: prod.shortTitle,
             price: prod.price,
+            isEstimateOnly: isCustomRal,
+            orderExtra: isCustomRal ? 1500 : 0,
+            customRalKey: ralNormKey,
             qty: 1,
             img: uImg,
-            options: [`Цвет: ${upsellColorLabel}`, `Габариты: ${prod.dims}`]
+            options: uOpts
           }, { silentOpen: true });
         });
       });
@@ -791,11 +994,11 @@
       updateMobileCalcBar(res);
     }
 
-    function renderForm() {
+    function renderForm(focusSelector) {
       const res = compute(state);
       const base4 = window.SGIB_DATA.ralColors.filter(r => r.group === 'base');
       const golds3 = window.SGIB_DATA.ralColors.filter(r => r.group === 'gold');
-      const showTileThickness = state.construct === 'g' || state.construct === 'plate';
+      const showTileThickness = state.construct === 'g';
       const urgentAllowed = res.finish.urgentAllowed;
 
       formCol.innerHTML = `
@@ -839,7 +1042,10 @@
                   aria-pressed="${active}"
                   data-construct="${c.id}" ${disabled ? 'disabled' : ''}>
                   <div class="construct-opt__svg">${SVGS[c.id]}</div>
-                  <div class="construct-opt__name">${esc(c.name)}</div>
+                  <div class="construct-opt__top">
+                    <span class="construct-opt__name">${esc(c.name)}</span>
+                    <span class="construct-opt__price tabular">от ${fmt(c.basePrice)}</span>
+                  </div>
                   <div class="construct-opt__desc">${disabled ? 'Доступно только до укладки плитки на нужные стены' : esc(c.short)}</div>
                 </button>
               `;
@@ -882,17 +1088,10 @@
               </label>
             </div>
             <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
-              ${state.construct === 'g' ? `
-                <label class="check-row">
-                  <input type="checkbox" data-check="flushFront" ${state.flushFront ? 'checked' : ''}>
-                  <span>Вывести передний край полки заподлицо с лицевой плиткой (+${res.tTotal} мм к глубине)</span>
-                </label>
-              ` : `
-                <label class="check-row">
-                  <input type="checkbox" data-check="rearGap" ${state.rearGap ? 'checked' : ''}>
-                  <span>Оставить задний зазор 5 мм для слива воды (опора в боковые швы)</span>
-                </label>
-              `}
+              <label class="check-row">
+                <input type="checkbox" data-check="flushFront" ${state.flushFront ? 'checked' : ''}>
+                <span>Вывести передний край полки заподлицо с лицевой плиткой (<span id="calcFlushMm" class="tabular">+${res.tTotal}\u00A0мм</span> к глубине)</span>
+              </label>
             </div>
           ` : `
             <div class="field-grid" style="margin-top:14px;">
@@ -900,11 +1099,11 @@
                 <span class="field__label">Количество полок в нише (шт.)</span>
                 <input class="field__input tabular" type="number" inputmode="numeric" min="1" max="10" step="1" value="${state.qty}" data-field="qty">
               </label>
-              ${state.construct === 'p' ? `
+              ${state.construct === 'p' || state.construct === 'plate' ? `
                 <div style="display:flex; align-items:center; padding-top:18px;">
                   <label class="check-row">
                     <input type="checkbox" data-check="rearGap" ${state.rearGap ? 'checked' : ''}>
-                    <span>Задний зазор 5 мм для слива воды</span>
+                    <span>${state.construct === 'plate' ? 'Оставить задний зазор 5 мм для слива воды (опора в боковые швы)' : 'Задний зазор 5 мм для слива воды'}</span>
                   </label>
                 </div>
               ` : `
@@ -923,12 +1122,21 @@
             <div class="calc-step__num tabular">03 / 04</div>
           </div>
           <div class="finish-grid">
-            ${Object.values(FINISHES).map(f => `
-              <button type="button" class="finish-opt ${state.finish === f.id ? 'is-active' : ''}" aria-pressed="${state.finish === f.id}" data-finish="${f.id}">
-                <div class="finish-opt__title">${esc(f.label)}</div>
-                <div class="finish-opt__sub tabular">${f.priceOnRequest ? 'по запросу' : (f.fixedBase ? 'от ' + fmt(f.fixedBase) : 'от ' + fmt(res.construct.basePrice))} · ${f.days} раб. дн.</div>
-              </button>
-            `).join('')}
+            ${Object.values(FINISHES).map(f => {
+              const priceStr = f.priceOnRequest
+                ? 'по запросу'
+                : f.fixedBase
+                  ? `от ${fmt(f.fixedBase)}`
+                  : f.orderExtra
+                    ? `от ${fmt(res.construct.basePrice)} + от ${fmt(f.orderExtra)}`
+                    : `от ${fmt(res.construct.basePrice)}`;
+              return `
+                <button type="button" class="finish-opt ${state.finish === f.id ? 'is-active' : ''}" aria-pressed="${state.finish === f.id}" data-finish="${f.id}">
+                  <div class="finish-opt__title">${esc(f.label)}</div>
+                  <div class="finish-opt__sub tabular">${priceStr} · ${pluralDays(f.days)}</div>
+                </button>
+              `;
+            }).join('')}
           </div>
 
           ${res.finish.usesRal ? `
@@ -971,7 +1179,7 @@
               <span class="field__label">Укажите 2–3 подходящих номера по каталогу RAL K7 (по NCS не красим) *</span>
               <input class="field__input" type="text" placeholder="Например: RAL 7032, RAL 7030, RAL 7044" value="${esc(state.customRal)}" data-field="customRal">
               <div id="calcRalLiveChip"></div>
-              <span class="field__hint">Покрасочный цех закупает порошок под заказ (+5 раб. дн., доплата от 1 500 ₽ на весь объём заказа по счёту цеха).</span>
+              <span class="field__hint">Покрасочный цех закупает порошок под заказ (+5 раб. дн., доплата от 1\u00A0500\u00A0₽ на весь объём заказа по счёту цеха).</span>
             </label>
           ` : ''}
         </div>
@@ -1006,7 +1214,7 @@
           if (isConstructDisabled(state, CONSTRUCTS[state.construct])) {
             state.construct = state.repairStage === 'all_tiled' ? 'plate' : 'g';
           }
-          renderForm();
+          renderForm(`[data-stage="${state.repairStage}"]`);
           renderSummary();
         });
       });
@@ -1015,18 +1223,19 @@
         btn.addEventListener('click', () => {
           if (btn.disabled) return;
           state.construct = btn.dataset.construct;
-          renderForm();
+          renderForm(`[data-construct="${state.construct}"]`);
           renderSummary();
         });
       });
 
-      // Live `input` event updates ONLY summaryCol (ZERO swallowed clicks & ZERO focus loss!)
+      // Live `input` event updates ONLY summaryCol + flush label (ZERO swallowed clicks & ZERO focus loss!)
       formCol.querySelectorAll('[data-field]').forEach(inp => {
         inp.addEventListener('input', () => {
           const k = inp.dataset.field;
           inp.classList.remove('is-invalid');
           if (inp.type === 'number') {
             state[k] = inp.value === '' ? 0 : Number(inp.value);
+            if (k === 'tTile' || k === 'tGlue') updateFlushMmLabel();
           } else {
             state[k] = inp.value;
             if (k === 'customRal') updateCustomChipInForm();
@@ -1035,18 +1244,18 @@
         });
         const normalizeField = () => {
           const k = inp.dataset.field;
-          if (k === 'qty') {
-            state.qty = clamp(Math.round(Number(inp.value) || 1), 1, 10);
-            inp.value = state.qty;
-            renderSummary();
-          } else if (k === 'tTile') {
-            state.tTile = clamp(Math.round(Number(inp.value) || 0), 0, 30);
-            inp.value = state.tTile;
-            renderSummary();
-          } else if (k === 'tGlue') {
-            state.tGlue = clamp(Math.round(Number(inp.value) || 0), 0, 20);
-            inp.value = state.tGlue;
-            renderSummary();
+          let clamped;
+          if (k === 'qty') clamped = clamp(Math.round(Number(inp.value) || 1), 1, 10);
+          else if (k === 'tTile') clamped = clamp(Math.round(Number(inp.value) || 0), 0, 30);
+          else if (k === 'tGlue') clamped = clamp(Math.round(Number(inp.value) || 0), 0, 20);
+          else return;
+          const changed = state[k] !== clamped;
+          state[k] = clamped;
+          if (inp.value !== String(clamped)) inp.value = clamped;
+          if (changed) {
+            if (k === 'tTile' || k === 'tGlue') updateFlushMmLabel();
+            // Defer summary rebuild so a mousedown->blur->click on a summary CTA is never swallowed
+            setTimeout(renderSummary, 0);
           }
         };
         inp.addEventListener('blur', normalizeField);
@@ -1067,7 +1276,7 @@
         btn.addEventListener('click', () => {
           state.finish = btn.dataset.finish;
           if (!FINISHES[state.finish].urgentAllowed) state.urgent = false;
-          renderForm();
+          renderForm(`[data-finish="${state.finish}"]`);
           renderSummary();
         });
       });
@@ -1075,12 +1284,19 @@
       formCol.querySelectorAll('[data-ral]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.ralId = btn.dataset.ral;
-          renderForm();
+          renderForm(`[data-ral="${state.ralId}"]`);
           renderSummary();
         });
       });
 
       updateCustomChipInForm();
+
+      if (focusSelector) {
+        const toFocus = formCol.querySelector(focusSelector);
+        if (toFocus && !toFocus.disabled) {
+          try { toFocus.focus({ preventScroll: true }); } catch (_) {}
+        }
+      }
     }
 
     renderForm();
