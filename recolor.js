@@ -10,6 +10,8 @@
     LIN_TO_SRGB[i] = Math.round(Math.pow(i / LUT_SIZE, 1 / 2.2) * 255);
   }
 
+  const FREE_BASE_RAL_CODES = new Set(['9005', '7037', '9003', '3020', '1035', '1036']);
+
   const RAL_GROUPS = [
     { prefix: '1', label: 'Жёлтые', dot: '#E5BE01' },
     { prefix: '2', label: 'Оранжевые', dot: '#D84B20' },
@@ -69,7 +71,12 @@
     return [Math.pow(r, 2.2), Math.pow(g, 2.2), Math.pow(b, 2.2)];
   }
 
+  function isFileProtocol() {
+    return Boolean(typeof window !== 'undefined' && window.location && window.location.protocol === 'file:');
+  }
+
   function prepareVariant(mapKey) {
+    if (isFileProtocol()) return Promise.resolve(null);
     if (preparedPromises.has(mapKey)) return preparedPromises.get(mapKey);
     const cfg = VARIANT_MAPS[mapKey];
     if (!cfg) return Promise.resolve(null);
@@ -78,19 +85,25 @@
       const w = mapImg.naturalWidth;
       const h = mapImg.naturalHeight;
 
-      const cMap = document.createElement('canvas');
-      cMap.width = w;
-      cMap.height = h;
-      const ctxMap = cMap.getContext('2d', { willReadFrequently: true });
-      ctxMap.drawImage(mapImg, 0, 0, w, h);
-      const mapData = ctxMap.getImageData(0, 0, w, h).data;
+      let mapData;
+      let baseData;
+      try {
+        const cMap = document.createElement('canvas');
+        cMap.width = w;
+        cMap.height = h;
+        const ctxMap = cMap.getContext('2d', { willReadFrequently: true });
+        ctxMap.drawImage(mapImg, 0, 0, w, h);
+        mapData = ctxMap.getImageData(0, 0, w, h).data;
 
-      const cBase = document.createElement('canvas');
-      cBase.width = w;
-      cBase.height = h;
-      const ctxBase = cBase.getContext('2d', { willReadFrequently: true });
-      ctxBase.drawImage(baseImg, 0, 0, w, h);
-      const baseData = ctxBase.getImageData(0, 0, w, h).data;
+        const cBase = document.createElement('canvas');
+        cBase.width = w;
+        cBase.height = h;
+        const ctxBase = cBase.getContext('2d', { willReadFrequently: true });
+        ctxBase.drawImage(baseImg, 0, 0, w, h);
+        baseData = ctxBase.getImageData(0, 0, w, h).data;
+      } catch (_) {
+        return null;
+      }
 
       // Count active masked pixels so every recolor touches ONLY metal pixels (3-29% of image)
       let activeCount = 0;
@@ -193,6 +206,7 @@
 
     return prepareVariant(mapKey).then(prep => {
       if (!prep) return null;
+      if (cache.has(cacheKey)) return cache.get(cacheKey);
       try {
         renderCore(prep, normHex);
         const fullUrl = prep.workCanvas.toDataURL('image/jpeg', 0.9);
@@ -226,13 +240,23 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  function relLum(hex) {
+    const clean = String(hex || '').replace('#', '').trim();
+    if (!/^[0-9a-fA-F]{6}$/.test(clean)) return 0;
+    const ch = [0, 2, 4].map(i => {
+      const s = parseInt(clean.slice(i, i + 2), 16) / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  }
+
   function isLightHex(hex) {
-    const clean = String(hex || '').replace('#', '');
-    if (clean.length !== 6) return false;
-    const r = parseInt(clean.slice(0, 2), 16);
-    const g = parseInt(clean.slice(2, 4), 16);
-    const b = parseInt(clean.slice(4, 6), 16);
-    return (r * 0.299 + g * 0.587 + b * 0.114) > 205;
+    const L = relLum(hex);
+    // Exact WCAG 2.1 contrast comparison: #000000 (.is-light) vs #ffffff (dark tile)
+    // Guarantees >= 4.63:1 across 100% of all 216 RAL Classic K7 tiles (0 WCAG AA failures)
+    const contrastDark = (L + 0.05) / 0.05;
+    const contrastWhite = 1.05 / (L + 0.05);
+    return contrastDark >= contrastWhite;
   }
 
   function buildFanPanelHtml(activeCode, activeGroup) {
@@ -250,19 +274,21 @@
           </button>
         `).join('')}
       </div>
-      <div class="ral-fan-grid" role="listbox" aria-label="Оттенки выбранной группы RAL K7">
+      <div class="ral-fan-grid" role="group" aria-label="Оттенки выбранной группы RAL K7">
         ${codes.map(code => {
           const [hex, name] = map[code];
           const isAct = digits === code;
+          const isBase = FREE_BASE_RAL_CODES.has(code);
           const lightCls = isLightHex(hex) ? 'is-light' : '';
           return `
-            <button type="button" class="ral-fan-tile ${lightCls} ${isAct ? 'is-active' : ''}"
+            <button type="button" class="ral-fan-tile ${lightCls} ${isBase ? 'is-base' : ''} ${isAct ? 'is-active' : ''}"
               data-ral-fan-pick="${code}"
               style="background:${hex};"
-              title="RAL ${code} · ${escHtml(name)}"
-              aria-label="RAL ${code} — ${escHtml(name)}"
+              title="RAL ${code} · ${escHtml(name)}${isBase ? ' · базовый цвет без доплаты' : ''}"
+              aria-label="RAL ${code} — ${escHtml(name)}${isBase ? ' (базовый цвет без доплаты)' : ''}"
               aria-pressed="${isAct}">
               <span>${code}</span>
+              ${isBase ? '<span class="ral-fan-tile__base" aria-hidden="true"></span>' : ''}
             </button>
           `;
         }).join('')}
@@ -274,7 +300,8 @@
     if (!toggleBtn || !panelEl) return;
     let currentGroup = '';
 
-    const renderPanel = () => {
+    const renderPanel = focusSelector => {
+      if (!panelEl.isConnected) return;
       const code = getCurrentCode();
       const digits = String(code || '').replace(/\D/g, '');
       if (!currentGroup) {
@@ -284,16 +311,24 @@
       panelEl.querySelectorAll('[data-ral-fan-grp]').forEach(tb => {
         tb.addEventListener('click', () => {
           currentGroup = tb.dataset.ralFanGrp;
-          renderPanel();
+          renderPanel(`[data-ral-fan-grp="${currentGroup}"]`);
         });
       });
       panelEl.querySelectorAll('[data-ral-fan-pick]').forEach(tile => {
         tile.addEventListener('click', () => {
           const pickedCode = tile.dataset.ralFanPick;
           onPick(pickedCode);
-          renderPanel();
+          if (panelEl.isConnected && panelEl.classList.contains('is-open')) {
+            renderPanel(`[data-ral-fan-pick="${pickedCode}"]`);
+          }
         });
       });
+      if (focusSelector) {
+        const toFocus = panelEl.querySelector(focusSelector);
+        if (toFocus && typeof toFocus.focus === 'function') {
+          try { toFocus.focus({ preventScroll: true }); } catch (_) {}
+        }
+      }
     };
 
     toggleBtn.addEventListener('click', () => {
@@ -306,8 +341,15 @@
     });
 
     return {
-      refresh: () => {
-        if (panelEl.classList.contains('is-open')) renderPanel();
+      refresh: opts => {
+        if (!panelEl.isConnected || !panelEl.classList.contains('is-open')) return;
+        if (opts && opts.syncGroup) {
+          const digits = String(getCurrentCode() || '').replace(/\D/g, '');
+          if (digits.length === 4 && RAL_GROUPS.some(g => g.prefix === digits[0])) {
+            currentGroup = digits[0];
+          }
+        }
+        renderPanel();
       }
     };
   }
@@ -318,6 +360,11 @@
     prepare: prepareVariant,
     render,
     getCached,
-    mountRalFan
+    mountRalFan,
+    buildFanPanelHtml,
+    isLightHex,
+    isFileProtocol,
+    RAL_GROUPS,
+    VARIANT_MAPS
   };
 })();

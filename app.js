@@ -62,12 +62,164 @@
     return `${DATA.brand.whatsappUrl}?text=${encodeURIComponent(text)}`;
   }
 
+  const FREE_BASE_RAL_MAP = {
+    '9005': 'ral9005',
+    '7037': 'ral7037',
+    '9003': 'ral9003',
+    '3020': 'ral3020',
+    '1035': 'ral1035',
+    '1036': 'ral1036'
+  };
+
+  const CAT_TAB_LABELS = {
+    vannaya: 'Ванная',
+    stoliki: 'Столики',
+    polki: 'Полки',
+    stelazhi: 'Консоли и стеллажи',
+    obuvnici: 'Прихожая',
+    reili: 'Гардеробная',
+    zerkala: 'Зеркала и панели'
+  };
+
+  // Curated 12 featured items on Home (explicitly includes Обувница 3 from Т—Ж press bar)
+  const HOME_FEATURED_IDS = [
+    'v3', 'stolik-2', 'v2', 'v1',
+    'nisha', 'v4', 'holder-1', 'obuv-3',
+    'stellazh-2', 'konsol', 'polka-1', 'polka-7'
+  ];
+
+  // 4-construct clickable CAD reference cards for #/polki-v-nishu (matching CAD style)
+  function svgToDataUri(svg) {
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace(/\s+/g, ' ').trim());
+  }
+
+  const V3_SCHEMA_CARDS = [
+    {
+      title: 'Вариант 1 · Пластина в шов',
+      cap: 'От 8\u00A0000\u00A0₽ · глубина до 250 мм · монтаж в межплиточный шов, технологическое отверстие в углу',
+      src: svgToDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440">
+        <rect width="640" height="440" fill="#ffffff"/>
+        <polygon points="78,246 218,308 218,322 78,260" fill="#cfd0ce" stroke="#222" stroke-width="2.4" stroke-linejoin="round"/>
+        <polygon points="218,308 564,218 564,232 218,322" fill="#bdbebc" stroke="#222" stroke-width="2.4" stroke-linejoin="round"/>
+        <polygon points="78,246 424,156 564,218 218,308" fill="#e8e9e6" stroke="#222" stroke-width="2.6" stroke-linejoin="round"/>
+        <polygon points="184,244 438,178 456,186 202,252" fill="#ffffff" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="430" cy="170" r="6" fill="#bb1e10" stroke="#222" stroke-width="1.6"/>
+        <text x="320" y="384" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#111">Пластина AISI 304 (2–3 мм) · монтаж в межплиточный шов</text>
+      </svg>`),
+      lightboxCap: 'Вариант 1 · Пластина в межплиточный шов (AISI 304, 2–3 мм, глубина до 250 мм)'
+    },
+    {
+      title: 'Вариант 2 · Г-профиль (хит)',
+      cap: 'От 9\u00A0000\u00A0₽ · гиб без сварки · зазор по бокам 3 мм, глубина до 200 мм',
+      src: 'assets/img/schema_v3_g_satin.webp',
+      lightboxCap: 'Вариант 2 · Г-образная Полка В3 (цельный гиб без сварки, скрытый монтаж под плитку)'
+    },
+    {
+      title: 'Вариант 3 · П-профиль',
+      cap: 'От 9\u00A0000\u00A0₽ · крепление на боковые стенки (50–100 мм) до плитки · ширина до 300 мм',
+      src: svgToDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440">
+        <rect width="640" height="440" fill="#ffffff"/>
+        <polygon points="396,112 544,174 544,284 396,222" fill="#c9cac8" stroke="#222" stroke-width="2.4" stroke-linejoin="round"/>
+        <circle cx="442" cy="186" r="7" fill="#ffffff" stroke="#222" stroke-width="2"/>
+        <circle cx="508" cy="214" r="7" fill="#ffffff" stroke="#222" stroke-width="2"/>
+        <polygon points="96,190 396,112 544,174 244,252" fill="#e8e9e6" stroke="#222" stroke-width="2.6" stroke-linejoin="round"/>
+        <polygon points="196,184 416,127 434,135 214,192" fill="#ffffff" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="96,190 244,252 244,362 96,300" fill="#d8d9d6" stroke="#222" stroke-width="2.6" stroke-linejoin="round"/>
+        <circle cx="142" cy="264" r="7" fill="#ffffff" stroke="#222" stroke-width="2"/>
+        <circle cx="206" cy="291" r="7" fill="#ffffff" stroke="#222" stroke-width="2"/>
+        <text x="320" y="402" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#111">П-профиль AISI 304 · крепление через боковые стенки до плитки</text>
+      </svg>`),
+      lightboxCap: 'Вариант 3 · П-образный профиль (крепление на боковые стенки ниши до укладки плитки)'
+    },
+    {
+      title: 'Вариант 4 · На 3 стенки',
+      cap: 'От 9\u00A0000\u00A0₽ · максимальная жёсткость без вибрации · глубина до 300 мм (вырезы в углах под плитку)',
+      src: 'assets/img/schema_v3_3walls_satin.webp',
+      lightboxCap: 'Вариант 4 · Полка В3 на 3 стенки (максимальная жёсткость, гиб без сварки с вырезами в углах)'
+    }
+  ];
+
+  function findFreeBaseRal(raw) {
+    const codes = extractRalCodes(raw);
+    for (let i = 0; i < codes.length; i++) {
+      if (FREE_BASE_RAL_MAP[codes[i]]) {
+        return { digits: codes[i], ralId: FREE_BASE_RAL_MAP[codes[i]] };
+      }
+    }
+    return null;
+  }
+
+  function isStainlessFinish(f) {
+    if (!f) return false;
+    return /inox|satin|matte|titanium/i.test(f.id || '') || /нержав|aisi\s*304/i.test(f.label || '');
+  }
+
+  function hasVariablePrice(p, opts) {
+    if (!p) return false;
+    const stainlessOnly = Boolean(opts && opts.stainlessOnly);
+    if (p.hasCalculatorLink) return true;
+    const sizes = p.sizeOptions || [];
+    if (sizes.length > 1) return true;
+    const hasExtraPrice = (p.extraOptions || []).some(g => (g.values || []).some(v => Number(v.priceAdd) > 0));
+    if (hasExtraPrice) return true;
+    if (p.finishes && p.finishes.length > 1) {
+      const hasCarbon = p.finishes.some(f => /carbon|^steel$/i.test(f.id || '') || /углерод/i.test(f.label || ''));
+      const relevant = (stainlessOnly && hasCarbon)
+        ? p.finishes.filter(isStainlessFinish)
+        : p.finishes;
+      if (relevant.length > 1) {
+        if (relevant.some(f => f.priceOnRequest)) return true;
+        const distinct = new Set(relevant.map(f => (typeof f.price === 'number' ? f.price : (typeof f.priceAdd === 'number' ? f.priceAdd : p.price))));
+        if (distinct.size > 1) return true;
+      }
+    }
+    return false;
+  }
+
+  function getDisplayPrice(p, opts) {
+    const stainlessOnly = Boolean(opts && opts.stainlessOnly);
+    if (stainlessOnly && p.finishes && p.finishes.length) {
+      const hasCarbon = p.finishes.some(f => /carbon|^steel$/i.test(f.id || '') || /углерод/i.test(f.label || ''));
+      if (hasCarbon) {
+        const stFinishes = p.finishes.filter(isStainlessFinish);
+        if (stFinishes.length) {
+          const minSizePrice = (p.sizeOptions && p.sizeOptions.length)
+            ? Math.min(...p.sizeOptions.map(s => s.price))
+            : null;
+          const priced = stFinishes
+            .filter(f => !f.priceOnRequest)
+            .map(f => {
+              if (typeof f.price === 'number' && f.price > 0) return f.price;
+              if (typeof f.priceAdd === 'number') return (minSizePrice != null ? minSizePrice : p.price) + f.priceAdd;
+              return p.price;
+            });
+          if (!priced.length) {
+            return { price: Infinity, onRequest: true, variable: false, label: 'По запросу' };
+          }
+          const minP = Math.min(...priced);
+          const variable = hasVariablePrice(p, { stainlessOnly: true });
+          return { price: minP, onRequest: false, variable, label: `${variable ? 'от\u00A0' : ''}${fmt(minP)}` };
+        }
+      }
+    }
+    const variable = hasVariablePrice(p, { stainlessOnly: false });
+    return { price: p.price, onRequest: false, variable, label: `${variable ? 'от\u00A0' : ''}${fmt(p.price)}` };
+  }
+
+  function getHomeProducts(filter) {
+    if (filter === 'all') {
+      const byId = HOME_FEATURED_IDS.map(id => DATA.products.find(p => p.id === id)).filter(Boolean);
+      return byId.length ? byId : DATA.products.slice(0, 12);
+    }
+    return DATA.products.filter(p => p.category === filter);
+  }
+
   function lookupRalK7(raw) {
     const codes = extractRalCodes(raw);
     if (!codes.length) return null;
     for (let i = 0; i < codes.length; i++) {
       if (DATA.ralK7Map && DATA.ralK7Map[codes[i]]) {
-        return { code: 'RAL ' + codes[i], hex: DATA.ralK7Map[codes[i]][0], name: DATA.ralK7Map[codes[i]][1] };
+        return { digits: codes[i], code: 'RAL ' + codes[i], hex: DATA.ralK7Map[codes[i]][0], name: DATA.ralK7Map[codes[i]][1] };
       }
     }
     return null;
@@ -104,11 +256,41 @@
     } catch (_) {}
   }
 
+  function loadSessionStorage(key, fallback) {
+    try {
+      const raw = sessionStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function emptyCartDraft() {
+    return {
+      name: '', phone: '', tg: '', city: '', delivery: 'cdek', comment: '', isDesigner: false, pdConsent: false
+    };
+  }
+
+  // 152-ФЗ compliance (P0 #5): wipe any legacy localStorage PII draft and store draft ONLY in sessionStorage without pdConsent
+  try { localStorage.removeItem('sgib_cart_draft_v2'); } catch (_) {}
+
+  function loadCartDraftSession() {
+    const saved = loadSessionStorage('sgib_cart_draft_v2', null);
+    if (!saved || typeof saved !== 'object') return emptyCartDraft();
+    return { ...emptyCartDraft(), ...saved, pdConsent: false };
+  }
+
+  function saveCartDraftSession(draft) {
+    try {
+      const { pdConsent, ...safeDraft } = draft || {};
+      localStorage.removeItem('sgib_cart_draft_v2');
+      sessionStorage.setItem('sgib_cart_draft_v2', JSON.stringify(safeDraft));
+    } catch (_) {}
+  }
+
   const state = {
     cart: loadStorage('sgib_cart_v2', []),
-    cartDraft: loadStorage('sgib_cart_draft_v2', {
-      name: '', phone: '', tg: '', city: '', delivery: 'cdek', comment: '', isDesigner: false, pdConsent: false
-    }),
+    cartDraft: loadCartDraftSession(),
     reviewMode: loadStorage('sgib_review_mode', false),
     cartOpen: false,
     mobileNavOpen: false,
@@ -212,7 +394,7 @@
         ${total > 1 ? '<button type="button" class="lightbox__nav lightbox__nav--prev" id="lbPrevBtn" aria-label="Предыдущее фото">‹</button>' : ''}
         <div class="lightbox__stage" id="lbStage">
           <div class="lightbox__img-wrap">
-            <img src="${esc(cur.src)}" alt="${esc(cur.caption)}" class="lightbox__img" id="lbMainImg">
+            <img src="${esc(cur.src)}" alt="${esc(cur.caption)}" class="lightbox__img ${cur.mirror ? 'is-mirrored' : ''}" id="lbMainImg">
           </div>
         </div>
         ${total > 1 ? '<button type="button" class="lightbox__nav lightbox__nav--next" id="lbNextBtn" aria-label="Следующее фото">›</button>' : ''}
@@ -325,7 +507,8 @@
   function getCategoryStats(catId) {
     const list = DATA.products.filter(p => p.category === catId);
     const minPrice = list.length ? Math.min(...list.map(p => p.price)) : 0;
-    return { count: list.length, priceFrom: minPrice };
+    const isVariable = list.length > 1 || (list.length === 1 && hasVariablePrice(list[0]));
+    return { count: list.length, priceFrom: minPrice, isVariable };
   }
 
   function showToast(msg) {
@@ -551,7 +734,7 @@
       <div style="display:flex; flex-direction:column; gap:5px;" class="tabular">
         ${t.extraSum ? `
           <div style="display:flex; justify-content:space-between; gap:8px; font-size:12px; color:var(--ink-2);">
-            <span>Изделия + закупка порошка RAL K7${t.extraBatches > 1 ? ' (' + t.extraBatches + ' цв.)' : ''}:</span>
+            <span>Изделия + закупка порошка RAL\u00A0K7${t.extraBatches > 1 ? ' (' + t.extraBatches + ' цв.)' : ''}:</span>
             <span style="text-align:right;">${t.hasPricedItems ? fmt(t.itemsSum) : 'По запросу'} + от\u00A0${fmt(t.extraSum)}</span>
           </div>
         ` : ''}
@@ -628,7 +811,7 @@
       </table>
       <div class="tot">
         <div class="tot-row"><span>Изделия:</span><strong>${t.hasPricedItems ? fmt(t.itemsSum) : 'По запросу'}</strong></div>
-        ${t.extraSum ? `<div class="tot-row"><span>Закупка порошка RAL K7${t.extraBatches > 1 ? ' (' + t.extraBatches + ' цв.)' : ''}:</span><strong>от +${fmt(t.extraSum)}</strong></div>` : ''}
+        ${t.extraSum ? `<div class="tot-row"><span>Закупка порошка RAL\u00A0K7${t.extraBatches > 1 ? ' (' + t.extraBatches + ' цв.)' : ''}:</span><strong>от +${fmt(t.extraSum)}</strong></div>` : ''}
         ${d.isDesigner && t.designerBonus > 0 ? `<div class="tot-row" style="color:#1b542a;"><span>Дизайнерский бонус 10% (на мебель и полки):</span><strong>−${fmt(t.designerBonus)}</strong></div>` : ''}
         <div class="tot-row tot-final"><span>Итого:</span><span style="text-align:right;">${totalDisplay}</span></div>
         ${d.isDesigner && t.hasNonDiscountableFan ? '<div class="tot-note">Веер покрытий (1\u00A0000\u00A0₽) не участвует в скидке дизайнера 10%.</div>' : ''}
@@ -669,7 +852,7 @@
     if (!listEl) return;
     listEl.innerHTML = state.cart.map((it, idx) => `
       <div class="cart-item">
-        <div class="cart-item__img"><img src="${esc(it.img)}" alt="${esc(it.name)}"></div>
+        <div class="cart-item__img"><img src="${esc(it.img)}" alt="${esc(it.name)}" class="${it.mirror ? 'is-mirrored' : ''}"></div>
         <div>
           <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;">
             <div style="font-weight:700; font-size:14px; line-height:1.25;">${esc(it.name)}</div>
@@ -740,50 +923,50 @@
     const d = state.cartDraft;
     body.innerHTML = `
       <div id="cartItemsList"></div>
-      <form id="cartOrderForm" style="display:flex; flex-direction:column; gap:12px;" novalidate>
-        <div style="font-size:14px; font-weight:700; padding-top:4px;">Оформление заявки (без списания до проверки размеров)</div>
-        <label class="field">
-          <span class="field__label">Имя *</span>
-          <input class="field__input" name="name" autocomplete="name" required placeholder="Как к вам обращаться" value="${esc(d.name)}">
-        </label>
+      <form id="cartOrderForm" class="cart-order-form" novalidate>
+        <div style="font-size:14px; font-weight:700; padding-top:2px;">Оформление заявки (без списания до проверки размеров)</div>
         <div class="field-grid">
+          <label class="field">
+            <span class="field__label">Имя *</span>
+            <input class="field__input" name="name" autocomplete="name" required placeholder="Как к вам обращаться" value="${esc(d.name)}">
+          </label>
           <label class="field">
             <span class="field__label">Телефон *</span>
             <input class="field__input" name="phone" type="tel" autocomplete="tel" required placeholder="+7 (999) 000-00-00" value="${esc(d.phone)}">
           </label>
+        </div>
+        <div class="field-grid">
           <label class="field">
             <span class="field__label">Telegram / Email</span>
             <input class="field__input" name="tg" autocomplete="email" placeholder="@username или email" value="${esc(d.tg)}">
           </label>
-        </div>
-        <div class="field-grid">
           <label class="field">
             <span class="field__label">Город доставки *</span>
             <input class="field__input" name="city" autocomplete="address-level2" required placeholder="Москва, СПб, Казань..." value="${esc(d.city)}">
           </label>
-          <label class="field">
-            <span class="field__label">Способ доставки</span>
-            <select class="field__select" name="delivery">
-              <option value="cdek" ${d.delivery === 'cdek' ? 'selected' : ''}>СДЭК по РФ (расчёт по габаритам)</option>
-              <option value="pek" ${d.delivery === 'pek' ? 'selected' : ''}>ПЭК — крупногабарит в обрешётке</option>
-              <option value="yandex" ${d.delivery === 'yandex' ? 'selected' : ''}>Яндекс Доставка по СПб</option>
-              <option value="pickup" ${d.delivery === 'pickup' ? 'selected' : ''}>Самовывоз — д. Пески (бесплатно)</option>
-            </select>
-          </label>
         </div>
         <label class="field">
-          <span class="field__label">Код RAL K7 или комментарий к размерам</span>
-          <textarea class="field__textarea" name="comment" placeholder="Укажите код RAL K7, размеры ниши или пожелания по срокам">${esc(d.comment)}</textarea>
+          <span class="field__label">Способ доставки</span>
+          <select class="field__select" name="delivery">
+            <option value="cdek" ${d.delivery === 'cdek' ? 'selected' : ''}>СДЭК по РФ</option>
+            <option value="pek" ${d.delivery === 'pek' ? 'selected' : ''}>ПЭК в обрешётке (мебель)</option>
+            <option value="yandex" ${d.delivery === 'yandex' ? 'selected' : ''}>Яндекс Доставка (СПб)</option>
+            <option value="pickup" ${d.delivery === 'pickup' ? 'selected' : ''}>Самовывоз (д. Пески)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field__label">Код RAL\u00A0K7 или комментарий к размерам</span>
+          <textarea class="field__textarea field__textarea--compact" rows="2" name="comment" placeholder="Укажите код RAL K7, размеры ниши или пожелания по срокам">${esc(d.comment)}</textarea>
         </label>
         <label class="check-row">
           <input type="checkbox" name="isDesigner" id="cartDesignerChk" ${d.isDesigner ? 'checked' : ''}>
           <span><strong>Я дизайнер / комплектатор</strong> — учесть базовый бонус 10% (скидка клиенту или агентское вознаграждение)</span>
         </label>
-        <label class="check-row" style="padding:10px 12px; background:var(--bg-sheet); border:1px solid var(--line);">
+        <label class="check-row cart-pd-box">
           <input type="checkbox" name="pdConsent" id="cartPdChk" ${d.pdConsent ? 'checked' : ''} required>
           <span>Соглашаюсь с <a href="#/politika_konf" data-close-cart style="text-decoration:underline;">Политикой обработки персональных данных</a> и <a href="#/public_oferta" data-close-cart style="text-decoration:underline;">Публичной офертой</a> ИП Бельчевской М.Ю.</span>
         </label>
-        <div class="review-note">Чекбокс 152-ФЗ снят по умолчанию, ссылки ведут на отдельные маршруты #/politika_konf и #/public_oferta.</div>
+        <div class="review-note">Чекбокс 152-ФЗ снят по умолчанию и не сохраняется между сессиями; ссылки ведут на #/politika_konf и #/public_oferta.</div>
       </form>
     `;
 
@@ -802,7 +985,7 @@
         isDesigner: form.elements.isDesigner.checked,
         pdConsent: form.elements.pdConsent.checked
       };
-      saveStorage('sgib_cart_draft_v2', state.cartDraft);
+      saveCartDraftSession(state.cartDraft);
     };
 
     form.addEventListener('input', e => {
@@ -858,9 +1041,9 @@
       const orderNum = Math.floor(1000 + Math.random() * 9000);
 
       state.cart = [];
-      state.cartDraft.pdConsent = false;
-      state.cartDraft.comment = '';
-      saveStorage('sgib_cart_draft_v2', state.cartDraft);
+      state.cartDraft = emptyCartDraft();
+      try { sessionStorage.removeItem('sgib_cart_draft_v2'); } catch (_) {}
+      try { localStorage.removeItem('sgib_cart_draft_v2'); } catch (_) {}
       updateCartBadge();
 
       body.innerHTML = `
@@ -885,30 +1068,36 @@
   }
 
   // ==================== SHARED PRODUCT CARD ====================
-  function renderProductCard(p) {
+  function renderProductCard(p, opts) {
     const activeRal = state.cardSwatches[p.id] || p.defaultColor || 'ral9005';
     const hasInteractiveSwatches = Boolean(p.colorImages);
     const mainImg = (hasInteractiveSwatches && p.colorImages[activeRal]) ? p.colorImages[activeRal] : p.gallery[0].src;
     const base4 = DATA.ralColors.filter(r => r.group === 'base');
     const golds3 = DATA.ralColors.filter(r => r.group === 'gold');
     const activeObj = DATA.ralColors.find(r => r.id === activeRal) || DATA.ralColors[0];
+    const priceInfo = getDisplayPrice(p, opts);
+    const tagMod = p.badgeType === 'red' ? 'prod-card__tag--red'
+      : p.badgeType === 'dark' ? 'prod-card__tag--dark'
+      : p.badgeType === 'stock' ? 'prod-card__tag--stock'
+      : p.badgeType === 'blank' ? 'prod-card__tag--blank'
+      : '';
+    const imgFocusCls = p.id === 'polka-7' ? 'prod-card__img--polka7' : '';
 
     return `
       <article class="prod-card" data-prod-card="${p.id}">
         <a href="#/product/${p.id}" class="prod-card__media">
-          <img class="img-main" src="${mainImg}" alt="${esc(p.seoTitle)}${hasInteractiveSwatches ? ' — ' + esc(activeObj.name) : ''}" loading="lazy">
-          ${!hasInteractiveSwatches && p.hoverImg ? `<img class="img-hover" src="${p.hoverImg}" alt="${esc(p.hoverAlt || p.shortTitle)}" loading="lazy">` : ''}
-          ${p.badge ? `<span class="prod-card__tag ${p.badgeType === 'red' ? 'prod-card__tag--red' : p.badgeType === 'dark' ? 'prod-card__tag--dark' : p.badgeType === 'stock' ? 'prod-card__tag--stock' : ''}">${esc(p.badge)}</span>` : ''}
+          <img class="img-main ${imgFocusCls}" src="${mainImg}" alt="${esc(p.seoTitle)}${hasInteractiveSwatches ? ' — ' + esc(activeObj.name) : ''}" loading="lazy">
+          ${p.badge ? `<span class="prod-card__tag ${tagMod}">${esc(p.badge)}</span>` : ''}
         </a>
         <div class="prod-card__info">
           <div class="prod-card__top">
             <a href="#/product/${p.id}" class="prod-card__name">${esc(p.shortTitle)}</a>
-            <span class="prod-card__price tabular">от ${fmt(p.price)}</span>
+            <span class="prod-card__price tabular">${priceInfo.label}</span>
           </div>
           <div class="prod-card__dims tabular">${esc(p.dims)}</div>
           ${p.cardPriceNote ? `<div class="prod-card__price-note tabular">${esc(p.cardPriceNote)}</div>` : ''}
           ${hasInteractiveSwatches ? `
-            <div class="swatch-row" style="margin-top:4px;" role="group" aria-label="Выбор цвета ${esc(p.shortTitle)}">
+            <div class="swatch-row prod-card__swatches" role="group" aria-label="Выбор цвета ${esc(p.shortTitle)}">
               ${base4.map(s => `
                 <button type="button"
                   class="swatch ${s.light ? 'swatch--light' : ''} ${activeRal === s.id ? 'is-active' : ''}"
@@ -932,10 +1121,7 @@
               `).join('')}
             </div>
           ` : `
-            <div class="swatch-static-row" title="Доступно в 7 базовых цветах и 200+ оттенках RAL K7 — выбор внутри карточки">
-              ${base4.concat(golds3).map(s => `<span class="swatch-static ${s.light ? 'swatch-static--light' : ''}" style="background:${s.hex};"></span>`).join('')}
-              <span style="font-size:11px; color:var(--ink-muted); margin-left:3px;">7 базовых + 200 RAL K7</span>
-            </div>
+            <div class="prod-card__price-note prod-card__swatches">7 базовых + 216 оттенков RAL\u00A0K7</div>
           `}
         </div>
       </article>
@@ -973,9 +1159,7 @@
     const v3RalObj = DATA.ralColors.find(r => r.id === state.homeV3Ral) || DATA.ralColors[0];
     const base4 = DATA.ralColors.filter(r => r.group === 'base');
     const golds3 = DATA.ralColors.filter(r => r.group === 'gold');
-    const filtered = state.homeFilter === 'all'
-      ? DATA.products.slice(0, 12)
-      : DATA.products.filter(p => p.category === state.homeFilter);
+    const filtered = getHomeProducts(state.homeFilter);
 
     return `
       <!-- HERO -->
@@ -983,9 +1167,9 @@
         <div class="hero-grid">
           <div class="hero-copy">
             <div class="hero-copy__main">
-              <h1 class="h1">Металлические полки под плитку и мебель из стали от производителя</h1>
+              <h1 class="h1 h1--hero">Металлические полки под плитку и мебель из стали от производителя</h1>
               <p class="lead">
-                Собственный цех в Ленинградской области. Нержавеющая сталь AISI 304, порошковый муар по каталогу RAL K7 и ручное сатинирование. Изготовление точно под размер вашей ниши и доставка по всей России.
+                Собственный цех в Ленинградской области. Нержавеющая сталь AISI 304, порошковый муар по каталогу RAL\u00A0K7 и ручное сатинирование. Изготовление точно под размер вашей ниши и доставка по всей России.
               </p>
               <div class="hero-cta">
                 <a href="#/polki-v-nishu" class="btn btn--primary">Рассчитать Полку В3 в нишу ${ICONS.arrow}</a>
@@ -995,7 +1179,7 @@
             <div class="hero-ledger tabular">
               <div class="hero-ledger__item"><strong>Сталь 2–3 мм · AISI 304</strong>Прямой контакт с водой без коррозии</div>
               <div class="hero-ledger__item"><strong>Точность до 1 мм</strong>Под размер вашей ниши без подрезки плитки</div>
-              <div class="hero-ledger__item"><strong>200+ оттенков RAL K7</strong>7 базовых цветов + ручное сатинирование</div>
+              <div class="hero-ledger__item"><strong>216 оттенков RAL\u00A0K7</strong>7 базовых цветов + ручное сатинирование</div>
               <div class="hero-ledger__item"><strong>Саморезы в комплекте</strong>+ монтажные перчатки для сатинирования</div>
             </div>
           </div>
@@ -1004,9 +1188,9 @@
             <a href="#/polki-v-nishu" class="hero-media__caption">
               <div>
                 <strong>Полка В3 скрытого монтажа под плитку</strong>
-                <div style="color:#c8c8c4; font-size:12px;">от 8\u00A0000\u00A0₽ (Пластина) / от 9\u00A0000\u00A0₽ (Г-профиль) · 4 конструктива · срочно за 7 раб. дн. (+30%)</div>
+                <div class="hero-media__caption-sub">от 8\u00A0000\u00A0₽ (Пластина) / от 9\u00A0000\u00A0₽ (Г-профиль) · 4 конструктива · срочно за 7 раб. дн. (+30%)</div>
               </div>
-              <span style="display:inline-flex; align-items:center; gap:6px; font-weight:700; white-space:nowrap;">Калькулятор ${ICONS.arrow}</span>
+              <span class="hero-media__caption-cta">Калькулятор ${ICONS.arrow}</span>
             </a>
           </div>
         </div>
@@ -1137,7 +1321,7 @@
                   <div class="cat-tile__body">
                     <div>
                       <div class="cat-tile__title">${esc(c.title)}</div>
-                      <div class="cat-tile__meta tabular">${st.count} ${plural(st.count, ['позиция', 'позиции', 'позиций'])} · от ${fmt(st.priceFrom)}</div>
+                      <div class="cat-tile__meta tabular">${st.count} ${plural(st.count, ['позиция', 'позиции', 'позиций'])} · ${st.isVariable ? 'от\u00A0' : ''}${fmt(st.priceFrom)}</div>
                     </div>
                     ${ICONS.arrow}
                   </div>
@@ -1166,7 +1350,10 @@
             `).join('')}
           </div>
           <div class="prod-grid" id="homeProdGrid">
-            ${filtered.map(renderProductCard).join('')}
+            ${filtered.map(p => renderProductCard(p)).join('')}
+          </div>
+          <div class="home-catalog-more">
+            <a href="#/catalog" class="btn btn--outline">Смотреть все ${DATA.products.length} моделей в каталоге ${ICONS.arrow}</a>
           </div>
         </div>
       </section>
@@ -1177,16 +1364,16 @@
           <div class="sec-head">
             <div>
               <h2 class="h2">Покрытия и текстуры металла</h2>
-              <p class="sec-head__sub">Четыре чётко разделённых технологии — от 200+ оттенков порошкового муара до ручной шлифовки нержавеющей стали.</p>
+              <p class="sec-head__sub">4 вида обработки металла + 216 цветов RAL\u00A0K7 — от бархатного порошкового муара до ручного сатинирования AISI 304.</p>
             </div>
-            <a href="#/pokrytiya" class="link-arrow">Справочник покрытий и веер ${ICONS.arrow}</a>
+            <a href="#/pokrytiya" class="link-arrow">4 вида обработки + 216 цветов RAL\u00A0K7 ${ICONS.arrow}</a>
           </div>
           <div class="coat-grid">
             <a href="#/pokrytiya" class="coat-card">
               <div class="coat-card__img"><img src="assets/img/finish_powder.webp" alt="Порошковый муар RAL K7" loading="lazy"></div>
               <div class="coat-card__body">
-                <h3 class="h3">Порошковый муар RAL K7</h3>
-                <p style="font-size:13px; color:var(--ink-2); margin:0;">7 стандартных цветов без доплаты + 200+ оттенков RAL K7. Мелкозернистая бархатная текстура без бликов (В3: Пластина от 8\u00A0000\u00A0₽ / Г-профиль от 9\u00A0000\u00A0₽).</p>
+                <h3 class="h3">Порошковый муар RAL\u00A0K7</h3>
+                <p style="font-size:13px; color:var(--ink-2); margin:0;">7 стандартных цветов без доплаты + 216 оттенков RAL\u00A0K7. Мелкозернистая бархатная текстура без бликов (В3: Пластина от 8\u00A0000\u00A0₽ / Г-профиль от 9\u00A0000\u00A0₽).</p>
                 <div class="coat-card__meta tabular"><span>В3 от 8\u00A0000 / 9\u00A0000\u00A0₽</span><span>14–19 раб. дн.</span></div>
               </div>
             </a>
@@ -1233,7 +1420,7 @@
             <div class="step-col">
               <div class="step-col__num tabular">02</div>
               <div class="step-col__title">Согласование чертежа</div>
-              <p class="step-col__text">Менеджер проверяет конструктив, толщину плитки и наличие порошка RAL K7.</p>
+              <p class="step-col__text">Менеджер проверяет конструктив, толщину плитки и наличие порошка RAL\u00A0K7.</p>
             </div>
             <div class="step-col">
               <div class="step-col__num tabular">03</div>
@@ -1274,7 +1461,7 @@
             </div>
             <div class="workshop-gallery">
               <div class="workshop-gallery__video">
-                <video src="assets/video/v3_satin_demo.mp4" poster="assets/img/v3_4.webp" preload="metadata" autoplay muted loop playsinline controls aria-label="Ручное сатинирование Полок В3 в цехе SGIB"></video>
+                <img src="assets/img/v3_4.webp" alt="Готовые полки В3 в ручном сатинировании AISI 304 в цехе SGIB" loading="lazy">
               </div>
               <div class="workshop-gallery__stack">
                 <div class="workshop-gallery__item">
@@ -1300,7 +1487,7 @@
               </p>
               <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:28px;">
                 <a href="#/designers" class="btn btn--on-dark">Условия и база 3D-моделей ${ICONS.arrow}</a>
-                <a href="#/pokrytiya" class="btn btn--on-dark-outline">Заказать веер и образцы SGIB</a>
+                <a href="#/pokrytiya?section=ral" class="btn btn--on-dark-outline">Заказать веер RAL\u00A0K7 и образцы SGIB</a>
               </div>
             </div>
             <div class="b2b-rows">
@@ -1411,32 +1598,75 @@
         </nav>
       </div>
 
-      <section class="section section--tight" style="border-top:1px solid var(--line);">
+      <!-- 1ST SCREEN: COMPACT EDITORIAL HEADER + INTERACTIVE V3 CALCULATOR -->
+      <section class="section section--tight" id="calc-v3-anchor" style="border-top:1px solid var(--line);">
         <div class="wrap">
-          <div class="v3-band">
-            <div>
-              <h1 class="h1">Полки в нишу под плитку со скрытым креплением — точно под ваши размеры</h1>
-              <p class="lead" style="margin-top:18px;">
-                Встраиваемые полки SGIB В3 из нержавеющей стали AISI 304 (2–3 мм). Подбираем конструктив под любую стадию ремонта, красим в 200+ оттенков RAL K7 или выполняем ручное сатинирование без сварки.
-              </p>
-              <div class="hero-cta" style="margin-top:22px;">
-                <button type="button" class="btn btn--primary" id="scrollToCalc">Перейти к калькулятору В3 ${ICONS.arrow}</button>
-                <a href="#/product/v3" class="btn btn--outline">Смотреть все фото В3</a>
+          <div class="v3-page-head">
+            <div class="v3-page-head__top">
+              <div>
+                <h1 class="h1">Полки в нишу под плитку В3</h1>
+                <p class="v3-page-head__sub">
+                  Нержавеющая сталь AISI 304 (2–3 мм), шаг 1 мм, 7 базовых и 216 оттенков RAL\u00A0K7, срочно за 7 раб. дн. (+30%).
+                </p>
               </div>
-              <div class="hero-ledger tabular" style="margin-top:28px;">
-                <div class="hero-ledger__item"><strong>От 8\u00A0000\u00A0₽ / от 9\u00A0000\u00A0₽</strong>Пластина (в шов) / Г-профиль (до 400×200 мм)</div>
-                <div class="hero-ledger__item"><strong>Срочно 7 раб. дн. (+30%)</strong>Ограниченные слоты под укладку плитки</div>
+              <div class="v3-jump-links" role="navigation" aria-label="Быстрые переходы по странице В3">
+                <button type="button" class="v3-jump-link" data-scroll-to="v3-schemas">4 конструктива и схемы ↓</button>
+                <button type="button" class="v3-jump-link" data-scroll-to="v3-compare">SGIB vs маркетплейсы ↓</button>
+                <a href="#/product/v3" class="v3-jump-link">Все фото и видео В3 →</a>
               </div>
             </div>
-            <div class="v3-band__visual">
-              <img src="assets/img/v3_0.webp" alt="Полка SGIB В3 в душевой нише">
+          </div>
+          <div id="v3CalcMount"></div>
+        </div>
+      </section>
+
+      <!-- 4 CONSTRUCTS REFERENCE SCHEMAS (CLICKABLE LIGHTBOX) + DOWNLOADABLE PDFS -->
+      <section class="section section--sheet" id="v3-schemas">
+        <div class="wrap">
+          <div class="sec-head" style="margin-bottom:20px;">
+            <div>
+              <h2 class="h2">4 конструктива, чертежи для плиточника и уход</h2>
+              <p class="sec-head__sub">Нажмите на любую схему, чтобы открыть её во весь экран с 2× лупой, или скачайте готовые PDF для мастера.</p>
+            </div>
+          </div>
+          <div class="schema-grid schema-grid--4">
+            ${V3_SCHEMA_CARDS.map((sc, idx) => `
+              <button type="button" class="schema-card" data-schema-idx="${idx}" aria-label="Увеличить чертёж: ${esc(sc.title)}">
+                <span class="schema-card__media">
+                  <img src="${sc.src}" alt="${esc(sc.lightboxCap)}" loading="lazy">
+                  <span class="schema-card__zoom">⊕ Лупа</span>
+                </span>
+                <span class="schema-card__title">${esc(sc.title)}</span>
+                <span class="schema-card__cap">${esc(sc.cap)}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="split-2" style="margin-top:24px; align-items:start;">
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <a class="model-link" href="assets/docs/SGIB_Polka_V3_Konstruktiv.pdf" target="_blank" rel="noopener noreferrer" style="border:1px solid var(--ink);">
+                <span style="display:flex; align-items:center; gap:10px; font-weight:700;">${ICONS.doc} Варианты конструкции Полки В3 (4 схемы, PDF)</span>
+                ${ICONS.ext}
+              </a>
+              <a class="model-link" href="assets/docs/SGIB_Polka_V3_Montazh.pdf" target="_blank" rel="noopener noreferrer" style="border:1px solid var(--ink);">
+                <span style="display:flex; align-items:center; gap:10px; font-weight:700;">${ICONS.doc} Пошаговая взрыв-схема монтажа под плитку (PDF)</span>
+                ${ICONS.ext}
+              </a>
+              <a class="model-link" href="assets/docs/SGIB_Satin_Rekomendacii.pdf" target="_blank" rel="noopener noreferrer" style="border:1px solid var(--ink);">
+                <span style="display:flex; align-items:center; gap:10px; font-weight:700;">${ICONS.doc} Рекомендации по установке и уходу за сатинированием (PDF)</span>
+                ${ICONS.ext}
+              </a>
+            </div>
+            <div style="padding:18px 20px; background:#fff; border:1px solid var(--line); font-size:13px; color:var(--ink-2); line-height:1.5; display:flex; flex-direction:column; gap:10px;">
+              <div><strong>Важно для сатинированной стали:</strong> монтаж строго в чистых перчатках из комплекта — штукатурка, плиточный клей и краска не удаляются без повреждения шлифовки.</div>
+              <div><strong>Ежедневный уход:</strong> мягкая микрофибра и нейтральный мыльный раствор. Хлор, кислоты, средства от известкового налёта и абразивы категорически запрещены.</div>
+              <div><a href="#/pokrytiya" class="link-arrow" style="font-size:13px;">Сравнить фактуры и посмотреть видео из цеха ${ICONS.arrow}</a></div>
             </div>
           </div>
         </div>
       </section>
 
       <!-- COMPARISON VS MARKETPLACES -->
-      <section class="section section--sheet">
+      <section class="section" id="v3-compare">
         <div class="wrap">
           <div class="sec-head">
             <div>
@@ -1471,7 +1701,7 @@
                 </tr>
                 <tr>
                   <td data-label="Критерий"><strong>Цвет под сантехнику</strong></td>
-                  <td data-label="SGIB Полка В3" class="data-table__hl">7 стандартных цветов + 200+ оттенков RAL K7 + нитрид титана</td>
+                  <td data-label="SGIB Полка В3" class="data-table__hl">7 стандартных цветов + 216 оттенков RAL\u00A0K7 + нитрид титана</td>
                   <td data-label="Маркетплейсы">Обычно только чёрный и белый</td>
                 </tr>
                 <tr>
@@ -1485,75 +1715,8 @@
         </div>
       </section>
 
-      <!-- INTERACTIVE CALCULATOR -->
-      <section class="section section--tight" id="calc-v3-anchor">
-        <div class="wrap">
-          <div class="sec-head" style="margin-bottom:18px;">
-            <div>
-              <h2 class="h2">Инженерный калькулятор Полки В3</h2>
-              <p class="sec-head__sub">Рассчитывает чистый размер изделия с учётом плитки, клея и боковых зазоров 3 мм, проверяет пределы жёсткости и передаёт спецификацию в корзину.</p>
-            </div>
-          </div>
-          <div id="v3CalcMount"></div>
-        </div>
-      </section>
-
-      <!-- MOUNTING & REAL VIDEO + DOWNLOADABLE PDFS -->
-      <section class="section section--sheet">
-        <div class="wrap">
-          <div class="split-2">
-            <div>
-              <h2 class="h2">Монтаж, чертежи для плиточника и уход</h2>
-              <p class="lead" style="margin-top:14px;">
-                Передайте готовые PDF-схемы мастеру до начала облицовки — в них показаны все 4 конструктива, порядок выравнивания стены и правила обращения с сатинированной сталью.
-              </p>
-              <div style="display:flex; flex-direction:column; gap:10px; margin-top:24px;">
-                <a class="model-link" href="assets/docs/SGIB_Polka_V3_Konstruktiv.pdf" target="_blank" rel="noopener noreferrer" style="border:1px solid var(--ink);">
-                  <span style="display:flex; align-items:center; gap:10px; font-weight:700;">${ICONS.doc} Варианты конструкции Полки В3 (4 схемы, PDF)</span>
-                  ${ICONS.ext}
-                </a>
-                <a class="model-link" href="assets/docs/SGIB_Polka_V3_Montazh.pdf" target="_blank" rel="noopener noreferrer" style="border:1px solid var(--ink);">
-                  <span style="display:flex; align-items:center; gap:10px; font-weight:700;">${ICONS.doc} Пошаговая взрыв-схема монтажа под плитку (PDF)</span>
-                  ${ICONS.ext}
-                </a>
-                <a class="model-link" href="assets/docs/SGIB_Satin_Rekomendacii.pdf" target="_blank" rel="noopener noreferrer" style="border:1px solid var(--ink);">
-                  <span style="display:flex; align-items:center; gap:10px; font-weight:700;">${ICONS.doc} Рекомендации по установке и уходу за сатинированием (PDF)</span>
-                  ${ICONS.ext}
-                </a>
-              </div>
-              <div class="schema-grid">
-                <div class="schema-card">
-                  <img src="assets/img/schema_v3_g_satin.webp" alt="Схема Г-образной полки В3 гибом">
-                  <div class="schema-card__cap">Г-образная В3 (гиб без сварки)</div>
-                </div>
-                <div class="schema-card">
-                  <img src="assets/img/schema_v3_3walls_satin.webp" alt="Схема В3 на 3 стенки гибом">
-                  <div class="schema-card__cap">3 стенки (гиб без сварки с вырезами в углах под плитку)</div>
-                </div>
-              </div>
-            </div>
-            <div>
-              <div class="video-side-card">
-                <div class="video-frame">
-                  <video src="assets/video/v3_satin_demo.mp4" poster="assets/img/v3_4.webp" preload="metadata" autoplay muted loop playsinline controls aria-label="Живое видео Полок В3 в ручном сатинировании"></video>
-                </div>
-                <div style="display:flex; flex-direction:column; gap:12px;">
-                  <div style="font-size:14px; font-weight:700;">Живое видео Полки В3 из цеха</div>
-                  <p style="font-size:13px; color:var(--ink-2); margin:0;">
-                    Ручное сатинирование нержавеющей стали AISI 304 (6 полок с Г-образным креплением).
-                  </p>
-                  <div style="padding:14px; background:#fff; border:1px solid var(--line); font-size:12px; color:var(--ink-2); line-height:1.45;">
-                    <strong>Важно для сатинированной стали:</strong> монтаж строго в чистых перчатках из комплекта — штукатурка, плиточный клей и краска не удаляются без повреждения поверхности. Для уборки — мягкая микрофибра и нейтральный мыльный раствор; хлор, кислоты и абразивы категорически запрещены.
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <!-- CROSS-SELL BATHROOM -->
-      <section class="section">
+      <section class="section section--sheet">
         <div class="wrap">
           <div class="sec-head">
             <div>
@@ -1563,7 +1726,7 @@
             <a href="#/catalog/vannaya" class="link-arrow">Вся коллекция для ванной ${ICONS.arrow}</a>
           </div>
           <div class="prod-grid prod-grid--4">
-            ${bathProds.slice(0, 4).map(renderProductCard).join('')}
+            ${bathProds.slice(0, 4).map(p => renderProductCard(p)).join('')}
           </div>
         </div>
       </section>
@@ -1583,8 +1746,9 @@
       if (c.has3d && !p.model3d) return false;
       return true;
     });
-    if (c.sort === 'price_asc') res = res.slice().sort((a, b) => a.price - b.price);
-    else if (c.sort === 'price_desc') res = res.slice().sort((a, b) => b.price - a.price);
+    const sortPrice = p => getDisplayPrice(p, { stainlessOnly: c.stainless }).price;
+    if (c.sort === 'price_asc') res = res.slice().sort((a, b) => sortPrice(a) - sortPrice(b));
+    else if (c.sort === 'price_desc') res = res.slice().sort((a, b) => sortPrice(b) - sortPrice(a));
     return res;
   }
 
@@ -1608,16 +1772,17 @@
         <div class="wrap">
           <div class="sec-head">
             <div>
-              <h1 class="h1" style="font-size:clamp(1.8rem, 3vw, 2.7rem);">${catObj ? esc(catObj.title) : 'Каталог изделий SGIB'}</h1>
-              <p class="sec-head__sub">${catObj ? esc(catObj.desc) : 'Архитектурные полки под плитку и мебель из стали собственного производства с выбором цвета по каталогу RAL K7.'}</p>
+              <h1 class="h1">${catObj ? esc(catObj.title) : 'Каталог изделий SGIB'}</h1>
+              <p class="sec-head__sub">${catObj ? esc(catObj.desc) : 'Архитектурные полки под плитку и мебель из стали собственного производства с выбором цвета по каталогу RAL\u00A0K7.'}</p>
             </div>
             ${activeCat === 'vannaya' ? `<a href="#/polki-v-nishu" class="btn btn--primary">Калькулятор Полки В3 ${ICONS.arrow}</a>` : ''}
           </div>
-          <div class="filter-bar">
+          <div class="filter-bar cat-tabs">
             <a href="#/catalog" class="filter-tab ${activeCat === 'all' ? 'is-active' : ''}">Все (${DATA.products.length})</a>
             ${DATA.categories.map(c => {
               const st = getCategoryStats(c.id);
-              return `<a href="#/catalog/${c.id}" class="filter-tab ${activeCat === c.id ? 'is-active' : ''}">${esc(c.title)} (${st.count})</a>`;
+              const tabLabel = CAT_TAB_LABELS[c.id] || c.title;
+              return `<a href="#/catalog/${c.id}" class="filter-tab ${activeCat === c.id ? 'is-active' : ''}">${esc(tabLabel)} (${st.count})</a>`;
             }).join('')}
           </div>
           <div class="catalog-toolbar" id="catalogToolbar" data-cat-id="${esc(activeCat)}">
@@ -1642,7 +1807,7 @@
             </div>
           </div>
           <div class="prod-grid" id="catalogProdGrid">
-            ${items.length ? items.map(renderProductCard).join('') : `
+            ${items.length ? items.map(p => renderProductCard(p, { stainlessOnly: cc.stainless })).join('') : `
               <div style="grid-column:1/-1; padding:42px 24px; border:1px solid var(--line); background:var(--bg-sheet); text-align:center;">
                 <div style="font-size:17px; font-weight:700; margin-bottom:8px;">По выбранным параметрам ничего не найдено</div>
                 <p style="font-size:14px; color:var(--ink-2); margin:0 0 18px;">Попробуйте снять один из фильтров или очистить строку поиска.</p>
@@ -1686,7 +1851,7 @@
           <span>${esc(p.shortTitle)}</span>
         </nav>
       </div>
-      <section class="section section--tight" style="border-top:1px solid var(--line);">
+      <section class="section section--tight pdp-section" style="border-top:1px solid var(--line);">
         <div class="wrap" id="pdpMount" data-prod-id="${p.id}"></div>
       </section>
       <section class="section section--sheet">
@@ -1696,7 +1861,7 @@
             <a href="#/catalog/${p.category}" class="link-arrow">Смотреть категорию ${ICONS.arrow}</a>
           </div>
           <div class="prod-grid prod-grid--4">
-            ${related.map(renderProductCard).join('')}
+            ${related.map(item => renderProductCard(item)).join('')}
           </div>
         </div>
       </section>
@@ -1741,10 +1906,12 @@
       customRecolorKey: '',
       customRecolorUrl: null,
       customRecolorThumb: null,
+      recolorFailed: false,
       urgent: false,
       activeGallerySrc: '',
       activeCaption: '',
       activeContain: false,
+      activeIsStudio: true,
       showingStudioSlot: true
     };
     let customRecolorReqId = 0;
@@ -1754,14 +1921,9 @@
       return (window.SGIB_RECOLOR && window.SGIB_RECOLOR.getMapKeyForProduct(p.id, sizeOpt && sizeOpt.id)) || null;
     }
 
-    function getStudioImageForCurrentState() {
-      const finish = p.finishes ? p.finishes[pdpState.finishIdx] : null;
+    function getPowderStudioImage() {
       const sizeOpt = p.sizeOptions ? p.sizeOptions[pdpState.sizeIdx] : null;
-      const usesRal = finish ? finish.usesRal : true;
       const sizePrefix = (sizeOpt && sizeOpt.shortLabel && p.sizeOptions.some(s => s.colorImages)) ? `${sizeOpt.shortLabel} · ` : '';
-      if (!usesRal && finish && finish.img) {
-        return { src: finish.img, caption: `${sizePrefix}${finish.label}` };
-      }
       const activeColorImages = (sizeOpt && sizeOpt.colorImages) || p.colorImages;
       if (activeColorImages) {
         if (pdpState.ralId !== 'custom' && activeColorImages[pdpState.ralId]) {
@@ -1778,7 +1940,7 @@
             const mk = getCurrentMapKey();
             const wantedKey = mk ? `${mk}:${matched.hex.toUpperCase()}` : '';
             const liveUrl = (pdpState.customRecolorKey === wantedKey && pdpState.customRecolorUrl)
-              || (mk && window.SGIB_RECOLOR && window.SGIB_RECOLOR.getCached(mk, matched.hex));
+              || (mk && window.SGIB_RECOLOR && window.SGIB_RECOLOR.getCached(mk, matched.hex, false));
             if (liveUrl) {
               return { src: liveUrl, caption: `${sizePrefix}${matched.code} · ${matched.name} (ориентир оттенка)` };
             }
@@ -1789,6 +1951,31 @@
         return { src: defSrc, caption: baseCap };
       }
       return { src: p.gallery[0].src, caption: p.gallery[0].caption };
+    }
+
+    function getStudioImageForCurrentState() {
+      const finish = p.finishes ? p.finishes[pdpState.finishIdx] : null;
+      const sizeOpt = p.sizeOptions ? p.sizeOptions[pdpState.sizeIdx] : null;
+      const usesRal = finish ? finish.usesRal : true;
+      const sizePrefix = (sizeOpt && sizeOpt.shortLabel && p.sizeOptions.some(s => s.colorImages)) ? `${sizeOpt.shortLabel} · ` : '';
+      if (!usesRal && finish && finish.img) {
+        return { src: finish.img, caption: `${sizePrefix}${finish.label}` };
+      }
+      return getPowderStudioImage();
+    }
+
+    function hasLiveRecoloredPhoto() {
+      const finish = p.finishes ? p.finishes[pdpState.finishIdx] : null;
+      const usesRal = finish ? finish.usesRal : true;
+      if (!usesRal || pdpState.ralId !== 'custom' || !pdpState.showingStudioSlot) return false;
+      if (!window.SGIB_RECOLOR || window.SGIB_RECOLOR.isFileProtocol()) return false;
+      const matched = lookupRalK7(pdpState.customRal);
+      if (!matched) return false;
+      const mk = getCurrentMapKey();
+      if (!mk) return false;
+      const wantedKey = `${mk}:${matched.hex.toUpperCase()}`;
+      return Boolean((pdpState.customRecolorKey === wantedKey && pdpState.customRecolorUrl)
+        || window.SGIB_RECOLOR.getCached(mk, matched.hex, false));
     }
 
     function triggerCustomRecolorIfNeeded() {
@@ -1802,6 +1989,7 @@
         pdpState.customRecolorKey = '';
         pdpState.customRecolorUrl = null;
         pdpState.customRecolorThumb = null;
+        pdpState.recolorFailed = false;
         if (pdpState.showingStudioSlot) {
           const stCur = getStudioImageForCurrentState();
           pdpState.activeGallerySrc = stCur.src;
@@ -1822,6 +2010,12 @@
         }
         return;
       }
+      if (window.SGIB_RECOLOR.isFileProtocol()) {
+        pdpState.recolorFailed = true;
+        updateStageVisuals();
+        updateCustomRalLiveFeedback();
+        return;
+      }
       const wantedKey = `${mk}:${matched.hex.toUpperCase()}`;
       const cachedFull = window.SGIB_RECOLOR.getCached(mk, matched.hex, false);
       const cachedThumb = window.SGIB_RECOLOR.getCached(mk, matched.hex, true);
@@ -1829,6 +2023,7 @@
         pdpState.customRecolorKey = wantedKey;
         pdpState.customRecolorUrl = cachedFull;
         pdpState.customRecolorThumb = cachedThumb || cachedFull;
+        pdpState.recolorFailed = false;
         if (pdpState.showingStudioSlot) {
           const stCur = getStudioImageForCurrentState();
           pdpState.activeGallerySrc = stCur.src;
@@ -1840,10 +2035,17 @@
       }
       const reqId = ++customRecolorReqId;
       window.SGIB_RECOLOR.render(mk, matched.hex).then(url => {
-        if (reqId !== customRecolorReqId || !url) return;
+        if (reqId !== customRecolorReqId) return;
+        if (!url) {
+          pdpState.recolorFailed = true;
+          updateStageVisuals();
+          updateCustomRalLiveFeedback();
+          return;
+        }
         pdpState.customRecolorKey = wantedKey;
         pdpState.customRecolorUrl = url;
         pdpState.customRecolorThumb = window.SGIB_RECOLOR.getCached(mk, matched.hex, true) || url;
+        pdpState.recolorFailed = false;
         if (pdpState.showingStudioSlot && pdpState.ralId === 'custom') {
           const stCur = getStudioImageForCurrentState();
           pdpState.activeGallerySrc = stCur.src;
@@ -1864,8 +2066,10 @@
     const initStudio = getStudioImageForCurrentState();
     pdpState.activeGallerySrc = initStudio.src;
     pdpState.activeCaption = initStudio.caption;
-
-    const waHref = waLink(`Здравствуйте! Интересует ${p.shortTitle} (арт. ${p.sku}).`);
+    const initSpecs = (p.sizeOptions && p.sizeOptions[0] && p.sizeOptions[0].specs) ? p.sizeOptions[0].specs : p.specs;
+    const badgeColorStyle = p.badgeType === 'blank'
+      ? 'color:var(--ink-2);'
+      : (p.badgeType === 'stock' ? 'color:var(--ok-ink);' : 'color:var(--accent);');
 
     // Static outer layout (video + accordions stay untouched across clicks!)
     mount.innerHTML = `
@@ -1900,15 +2104,15 @@
               <span>Арт. ${esc(p.sku)}</span>
               <span>·</span>
               <span>${esc(p.dimsLabel || 'В × Ш × Г')}: <span id="pdpDimsVal">${esc((p.sizeOptions && p.sizeOptions[0] && p.sizeOptions[0].dims) || p.dims)}</span></span>
-              ${p.badge ? `<span style="color:var(--accent); font-weight:700;">· ${esc(p.badge)}</span>` : ''}
+              ${p.badge ? `<span style="${badgeColorStyle} font-weight:700;">· ${esc(p.badge)}</span>` : ''}
             </div>
             <h1 class="pdp-title">${esc(p.seoTitle)}</h1>
             <p style="font-size:14px; color:var(--ink-2); margin:10px 0 0;">${esc(p.summary)}</p>
             <div style="font-size:13px; color:var(--ink-2); margin-top:8px;"><strong>Материал:</strong> ${esc(p.material)}</div>
-            ${p.inStockNote ? `<div style="margin-top:10px;"><span class="stock-pill">${esc(p.inStockNote)}</span></div>` : ''}
+            ${p.inStockNote ? `<div style="margin-top:10px;"><span class="stock-pill ${p.badgeType === 'blank' ? 'stock-pill--blank' : ''}">${esc(p.inStockNote)}</span></div>` : ''}
           </div>
 
-          <div id="pdpDynamicControls" style="display:flex; flex-direction:column; gap:16px;"></div>
+          <div id="pdpDynamicControls" class="pdp-controls"></div>
 
           <div class="trust-strip">
             <div class="trust-strip__item">${ICONS.check} <span>${p.hasMountingHardware ? 'Саморезы / крепёж в комплекте' : 'Бережная жёсткая упаковка / обрешётка'}</span></div>
@@ -1934,8 +2138,8 @@
             <details class="faq-item" open>
               <summary>Характеристики и монтаж</summary>
               <div class="faq-item__body">
-                <div class="spec-rows tabular" style="border-bottom:none; padding-bottom:0;">
-                  ${p.specs.map(([k, v]) => `<div class="spec-row"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}
+                <div class="spec-rows tabular" id="pdpSpecsRows" style="border-bottom:none; padding-bottom:0;">
+                  ${initSpecs.map(([k, v]) => `<div class="spec-row"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}
                 </div>
               </div>
             </details>
@@ -1959,12 +2163,33 @@
 
     function buildPdpGallerySlides() {
       const studioCur = getStudioImageForCurrentState();
+      const finish = p.finishes ? p.finishes[pdpState.finishIdx] : null;
+      const usesRal = finish ? finish.usesRal : true;
+      const finishImgIsExplicitThumb = Boolean(!usesRal && finish && finish.img && p.gallery.some(g => !g.isPrimaryStudio && g.src === finish.img));
+      const primarySlideData = finishImgIsExplicitThumb ? getPowderStudioImage() : studioCur;
+      const mirrorOnStudio = isMirroredForCurrentState();
+
       const seen = new Set();
       const list = [];
       p.gallery.forEach(g => {
         const entry = g.isPrimaryStudio
-          ? { src: studioCur.src, caption: studioCur.caption, isPrimaryStudio: true, contain: false }
-          : { src: g.src, caption: g.caption, contain: Boolean(g.contain), finishId: g.finishId };
+          ? {
+              src: primarySlideData.src,
+              caption: primarySlideData.caption,
+              isPrimaryStudio: true,
+              isStudio: true,
+              switchToPowderFinish: finishImgIsExplicitThumb,
+              mirror: mirrorOnStudio,
+              contain: false
+            }
+          : {
+              src: g.src,
+              caption: g.caption,
+              contain: Boolean(g.contain),
+              finishId: g.finishId,
+              isStudio: Boolean(g.finishId),
+              mirror: false
+            };
         if (seen.has(entry.src)) return;
         seen.add(entry.src);
         list.push(entry);
@@ -1976,25 +2201,32 @@
       const finish = p.finishes ? p.finishes[pdpState.finishIdx] : null;
       const usesRal = finish ? finish.usesRal : true;
       const ralObj = DATA.ralColors.find(r => r.id === pdpState.ralId) || DATA.ralColors[0];
+      const mirroredNow = Boolean(pdpState.showingStudioSlot && isMirroredForCurrentState());
+      const isLifestyle = !pdpState.showingStudioSlot && !pdpState.activeContain && !pdpState.activeIsStudio;
 
       swapImgSmooth(mainImgEl, pdpState.activeGallerySrc, `${p.seoTitle} — ${pdpState.activeCaption}`);
       mainImgEl.classList.toggle('is-contain', Boolean(pdpState.activeContain));
-      mainImgEl.classList.toggle('is-mirrored', Boolean(pdpState.showingStudioSlot && isMirroredForCurrentState()));
+      mainImgEl.classList.toggle('is-lifestyle', isLifestyle);
+      mainImgEl.classList.toggle('is-mirrored', mirroredNow);
       badgeEl.textContent = pdpState.activeCaption;
 
-      // Corner PiP inset ONLY when Custom RAL K7 OR non-rendered SKU (polka-7)
+      // Corner PiP inset ONLY when Custom RAL K7 has NO live recolored stage photo (zero double badge!) or non-rendered SKU
       let pipHtml = '';
-      if (usesRal && pdpState.ralId === 'custom') {
+      if (usesRal && pdpState.ralId === 'custom' && !hasLiveRecoloredPhoto()) {
         const matched = lookupRalK7(pdpState.customRal);
-        const codeTxt = pdpState.customRal.trim() || 'Укажите код RAL K7';
+        const codeTxt = pdpState.customRal.trim() || 'Укажите код RAL\u00A0K7';
+        const isFile = Boolean(window.SGIB_RECOLOR && window.SGIB_RECOLOR.isFileProtocol());
+        const extraHint = (matched && (isFile || pdpState.recolorFailed))
+          ? ' · предпросмотр фото доступен по HTTP/HTTPS'
+          : '';
         pipHtml = `
           <div class="pip-inset">
             <div class="pip-inset__chip" style="${matched ? 'background:' + matched.hex + ';' : ''}">
               ${matched ? '' : '<img src="assets/img/veer_0.webp" alt="Веер RAL K7">'}
             </div>
             <div class="pip-inset__text">
-              <strong>Индивидуальный RAL K7</strong>
-              <span>${esc(codeTxt)}${matched ? ' · ' + esc(matched.name) : ''}</span>
+              <strong>Индивидуальный RAL\u00A0K7</strong>
+              <span>${esc(codeTxt)}${matched ? ' · ' + esc(matched.name) : ''}${esc(extraHint)}</span>
             </div>
           </div>
         `;
@@ -2013,12 +2245,16 @@
       stageEl.classList.toggle('has-pip', Boolean(pipHtml));
     }
 
-    // Click on PDP photo or zoom button opens fullscreen Lightbox with deduplicated current gallery
+    // Click on PDP photo or zoom button opens fullscreen Lightbox with deduplicated current gallery (persisting mirror flip!)
     const openCurrentPdpLightbox = () => {
-      const slides = buildPdpGallerySlides().map(g => ({ src: g.src, caption: g.caption }));
+      const slides = buildPdpGallerySlides().map(g => ({ src: g.src, caption: g.caption, mirror: Boolean(g.mirror) }));
       let idx = slides.findIndex(s => s.src === pdpState.activeGallerySrc);
       if (idx < 0) {
-        slides.unshift({ src: pdpState.activeGallerySrc, caption: pdpState.activeCaption });
+        slides.unshift({
+          src: pdpState.activeGallerySrc,
+          caption: pdpState.activeCaption,
+          mirror: Boolean(pdpState.showingStudioSlot && isMirroredForCurrentState())
+        });
         idx = 0;
       }
       openLightbox(slides, idx);
@@ -2045,7 +2281,7 @@
       thumbsEl.style.display = '';
       thumbsEl.innerHTML = thumbs.map((t, idx) => `
         <button type="button" class="pdp-thumb ${t.src === pdpState.activeGallerySrc ? 'is-active' : ''}" data-thumb-idx="${idx}" aria-label="${esc(t.caption)}">
-          <img src="${esc(t.src)}" alt="${esc(t.caption)}" class="${t.contain ? 'is-contain' : ''}">
+          <img src="${esc(t.src)}" alt="${esc(t.caption)}" class="${t.contain ? 'is-contain' : ''} ${t.mirror ? 'is-mirrored' : ''}">
         </button>
       `).join('');
 
@@ -2053,9 +2289,25 @@
         b.addEventListener('click', () => {
           const clickedIdx = Number(b.dataset.thumbIdx);
           const t = thumbs[clickedIdx];
+          if (t.switchToPowderFinish && p.finishes) {
+            const powIdx = p.finishes.findIndex(f => f.usesRal);
+            if (powIdx >= 0) pdpState.finishIdx = powIdx;
+            const stCur = getStudioImageForCurrentState();
+            pdpState.activeGallerySrc = stCur.src;
+            pdpState.activeCaption = stCur.caption;
+            pdpState.activeContain = false;
+            pdpState.activeIsStudio = true;
+            pdpState.showingStudioSlot = true;
+            updateStageVisuals();
+            renderDynamicControls();
+            renderThumbs(clickedIdx);
+            triggerCustomRecolorIfNeeded();
+            return;
+          }
           pdpState.activeGallerySrc = t.src;
           pdpState.activeCaption = t.caption;
           pdpState.activeContain = Boolean(t.contain);
+          pdpState.activeIsStudio = Boolean(t.isStudio);
           pdpState.showingStudioSlot = Boolean(t.isPrimaryStudio);
           // Sync finish if thumbnail corresponds to a specific finish
           if (t.finishId && p.finishes) {
@@ -2111,18 +2363,82 @@
 
       let leadLabel = finish ? finish.days : p.leadTime;
       if (urgentEffective) leadLabel = 'Срочно: 7 раб. дн. (+30%)';
-      else if (isCustomRal) leadLabel = `${leadLabel} (+5 раб. дн. под свой RAL K7)`;
+      else if (isCustomRal) leadLabel = `${leadLabel} (+5 раб. дн. под свой RAL\u00A0K7)`;
 
       return { finish, sizeOpt, usesRal, isPriceOnRequest, basePrice, urgentAllowed, urgentEffective, isCustomRal, orderExtra, leadLabel };
+    }
+
+    function buildPdpWaHref(pr) {
+      const ralObj = DATA.ralColors.find(r => r.id === pdpState.ralId) || DATA.ralColors[0];
+      const parts = [`Здравствуйте! Интересует ${p.shortTitle} (арт. ${p.sku}).`];
+      if (pr.finish) parts.push(`Исполнение: ${pr.finish.label}`);
+      if (pr.sizeOpt) parts.push(`Размер: ${pr.sizeOpt.label}`);
+      (p.extraOptions || []).forEach(g => {
+        const v = g.values[pdpState.extraSelections[g.id] || 0];
+        if (v) parts.push(`${g.label.split(' (')[0]}: ${v.label}`);
+      });
+      if (pr.usesRal) {
+        if (pr.isCustomRal) {
+          const m = lookupRalK7(pdpState.customRal);
+          const colorTxt = m ? `${m.code} (${m.name})` : (pdpState.customRal.trim() || 'уточнить код');
+          parts.push(`Цвет: свой RAL K7 — ${colorTxt}`);
+        } else {
+          parts.push(`Цвет: ${ralObj.code} (${ralObj.name})`);
+        }
+      }
+      if (pr.urgentEffective) parts.push('Срочное изготовление за 7 раб. дн. (+30%)');
+      return waLink(parts.join('\n'));
+    }
+
+    function syncPdpWaLink() {
+      const waBtn = dynEl.querySelector('#pdpWaBtn');
+      if (waBtn) waBtn.setAttribute('href', buildPdpWaHref(computePdpPricing()));
+    }
+
+    // Auto-switch to free standard swatch when user picks or types any of the 6 free base RAL codes (P0 #1)
+    function focusStudioSlot() {
+      pdpState.activeContain = false;
+      pdpState.activeIsStudio = true;
+      pdpState.showingStudioSlot = true;
+      const stCur = getStudioImageForCurrentState();
+      pdpState.activeGallerySrc = stCur.src;
+      pdpState.activeCaption = stCur.caption;
+    }
+
+    function tryAutoSwitchFreeBaseRal(rawVal) {
+      const hit = findFreeBaseRal(rawVal);
+      if (!hit) return false;
+      customRecolorReqId++;
+      pdpState.ralId = hit.ralId;
+      pdpState.customRal = '';
+      pdpState.customRecolorKey = '';
+      pdpState.customRecolorUrl = null;
+      pdpState.customRecolorThumb = null;
+      pdpState.recolorFailed = false;
+      if (p.colorImages) state.cardSwatches[p.id] = hit.ralId;
+      focusStudioSlot();
+      updateStageVisuals();
+      renderThumbs();
+      renderDynamicControls(`[data-pdp-ral="${hit.ralId}"]`);
+      showToast(`RAL ${hit.digits} входит в 7 стандартных цветов SGIB — без доплаты +1\u00A0500\u00A0₽ и без +5\u00A0дней!`);
+      return true;
     }
 
     function updateCustomRalLiveFeedback() {
       const holder = dynEl.querySelector('#pdpRalLiveChip');
       if (!holder) return;
       const m = lookupRalK7(pdpState.customRal);
-      holder.innerHTML = m
-        ? `<span class="ral-live-chip"><span class="ral-live-chip__dot" style="background:${m.hex};"></span><span><strong>${esc(m.code)}</strong> · ${esc(m.name)} (ориентир оттенка)</span></span>`
-        : '';
+      const isFile = Boolean(window.SGIB_RECOLOR && window.SGIB_RECOLOR.isFileProtocol());
+      if (m) {
+        const hint = (isFile || pdpState.recolorFailed)
+          ? ' · живой предпросмотр фото работает по HTTP/HTTPS'
+          : ' (ориентир оттенка)';
+        holder.innerHTML = `<span class="ral-live-chip"><span class="ral-live-chip__dot" style="background:${m.hex};"></span><span><strong>${esc(m.code)}</strong> · ${esc(m.name)}${esc(hint)}</span></span>`;
+      } else if (extractRalCodes(pdpState.customRal).length) {
+        holder.innerHTML = `<span class="ral-live-chip ral-live-chip--warn"><span>Код не найден в веере RAL\u00A0Classic\u00A0K7 (216 цветов) — проверьте номер или выберите из веера ниже</span></span>`;
+      } else {
+        holder.innerHTML = '';
+      }
     }
 
     function renderDynamicControls(focusSelector) {
@@ -2140,14 +2456,16 @@
       };
 
       const ctaLabel = pr.isPriceOnRequest
-        ? (pr.isCustomRal ? 'Запросить расчёт · + порошок от 1\u00A0500\u00A0₽' : 'Запросить расчёт цены')
-        : (pr.isCustomRal ? `В корзину · ${fmt(pr.basePrice)} + порошок от 1\u00A0500\u00A0₽` : `В корзину · ${fmt(pr.basePrice)}`);
+        ? 'Запросить расчёт цены'
+        : `В корзину · ${fmt(pr.basePrice)}`;
+
+      const waHref = buildPdpWaHref(pr);
 
       dynEl.innerHTML = `
         <div class="pdp-price-row tabular">
           <div>
             <div class="pdp-price">${pr.isPriceOnRequest ? 'По запросу' : fmt(pr.basePrice)}</div>
-            ${pr.isCustomRal ? '<div style="font-size:12px; color:var(--ink-2); margin-top:2px;">+ закупка порошка RAL K7 от 1\u00A0500\u00A0₽ на заказ</div>' : ''}
+            ${pr.isCustomRal ? '<div style="font-size:12px; color:var(--ink-2); margin-top:2px;">+ закупка порошка RAL\u00A0K7 от 1\u00A0500\u00A0₽ на заказ</div>' : ''}
           </div>
           <div class="pdp-leadtime">Срок: <strong>${esc(pr.leadLabel)}</strong></div>
         </div>
@@ -2180,11 +2498,16 @@
           <div class="opt-group">
             <div class="opt-group__label"><span>Размер / конфигурация</span><strong>${esc(pr.sizeOpt.label)}</strong></div>
             <div class="pill-opts">
-              ${p.sizeOptions.map((s, idx) => `
-                <button type="button" class="pill-opt ${pdpState.sizeIdx === idx ? 'is-active' : ''}" aria-pressed="${pdpState.sizeIdx === idx}" data-pdp-size="${idx}">
-                  <span>${esc(s.label)}</span> <span class="pill-opt__price tabular">· ${fmt(s.price)}</span>
-                </button>
-              `).join('')}
+              ${p.sizeOptions.map((s, idx) => {
+                const sizePriceTag = (pr.finish && pr.finish.priceOnRequest)
+                  ? 'по запросу'
+                  : fmt(s.price + (pr.finish && typeof pr.finish.priceAdd === 'number' ? pr.finish.priceAdd : 0));
+                return `
+                  <button type="button" class="pill-opt ${pdpState.sizeIdx === idx ? 'is-active' : ''}" aria-pressed="${pdpState.sizeIdx === idx}" data-pdp-size="${idx}">
+                    <span>${esc(s.label)}</span> <span class="pill-opt__price tabular">· ${sizePriceTag}</span>
+                  </button>
+                `;
+              }).join('')}
             </div>
           </div>
         ` : ''}
@@ -2244,11 +2567,11 @@
               <span class="field__hint">Металлик и перламутр меняют оттенок в зависимости от освещения и экрана — точный тон сверяйте по физическому вееру SGIB.</span>
             ` : ''}
             ${pdpState.ralId === 'custom' ? `
-              <input class="field__input" type="text" placeholder="Введите 2–3 кода RAL K7 (например: RAL 6016, 7032)" value="${esc(pdpState.customRal)}" id="pdpCustomRal" aria-label="Введите 2–3 кода цвета по каталогу RAL K7" style="margin-top:4px;">
+              <input class="field__input" type="text" placeholder="Введите код RAL K7 (например: RAL 6016)" value="${esc(pdpState.customRal)}" id="pdpCustomRal" aria-label="Введите код цвета по каталогу RAL K7" style="margin-top:4px;">
               <div id="pdpRalLiveChip"></div>
               <div class="ral-fan-wrap">
                 <button type="button" class="ral-fan-toggle" id="pdpRalFanBtn" aria-expanded="false" aria-controls="pdpRalFanPanel">
-                  <span>Выбрать из веера RAL K7 (216 цветов)</span>
+                  <span>Выбрать из веера RAL\u00A0K7 (216 цветов)</span>
                   <span class="ral-fan-toggle__chev" aria-hidden="true">▾</span>
                 </button>
                 <div class="ral-fan-panel" id="pdpRalFanPanel"></div>
@@ -2277,7 +2600,7 @@
 
         <div class="pdp-cta">
           <button type="button" class="btn btn--primary" id="pdpAddCart">${ctaLabel}</button>
-          <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="btn btn--outline">${ICONS.wa} Спросить в WhatsApp</a>
+          <a href="${waHref}" id="pdpWaBtn" target="_blank" rel="noopener noreferrer" class="btn btn--outline">${ICONS.wa} Спросить в WhatsApp</a>
         </div>
       `;
 
@@ -2304,15 +2627,19 @@
       dynEl.querySelectorAll('[data-pdp-finish]').forEach(b => b.addEventListener('click', () => {
         pdpState.finishIdx = Number(b.dataset.pdpFinish);
         const f = p.finishes[pdpState.finishIdx];
+        if (!f.usesRal) customRecolorReqId++;
         if (!f.urgentAllowed) pdpState.urgent = false;
         const stCur = getStudioImageForCurrentState();
+        const isExplicitThumb = Boolean(!f.usesRal && f.img && p.gallery.some(g => !g.isPrimaryStudio && g.src === f.img));
         pdpState.activeGallerySrc = stCur.src;
         pdpState.activeCaption = stCur.caption;
         pdpState.activeContain = false;
-        pdpState.showingStudioSlot = true;
+        pdpState.activeIsStudio = true;
+        pdpState.showingStudioSlot = !isExplicitThumb;
         updateStageVisuals();
         renderThumbs();
         renderDynamicControls(`[data-pdp-finish="${pdpState.finishIdx}"]`);
+        triggerCustomRecolorIfNeeded();
       }));
 
       dynEl.querySelectorAll('[data-pdp-size]').forEach(b => b.addEventListener('click', () => {
@@ -2320,11 +2647,17 @@
         const curSz = p.sizeOptions && p.sizeOptions[pdpState.sizeIdx];
         const dimsEl = mount.querySelector('#pdpDimsVal');
         if (dimsEl && curSz && curSz.dims) dimsEl.textContent = curSz.dims;
+        const specsEl = mount.querySelector('#pdpSpecsRows');
+        if (specsEl) {
+          const nextSpecs = (curSz && curSz.specs) ? curSz.specs : p.specs;
+          specsEl.innerHTML = nextSpecs.map(([k, v]) => `<div class="spec-row"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('');
+        }
         if (p.sizeOptions && p.sizeOptions.some(s => s.colorImages)) {
           const stCur = getStudioImageForCurrentState();
           pdpState.activeGallerySrc = stCur.src;
           pdpState.activeCaption = stCur.caption;
           pdpState.activeContain = false;
+          pdpState.activeIsStudio = true;
           pdpState.showingStudioSlot = true;
           updateStageVisuals();
           renderThumbs();
@@ -2339,16 +2672,20 @@
         pdpState.extraSelections[gid] = Number(idx);
         if ((p.extraOptions || []).some(g => g.values.some(v => v.mirrorImg))) {
           pdpState.showingStudioSlot = true;
+          pdpState.activeIsStudio = true;
           const stCur = getStudioImageForCurrentState();
           pdpState.activeGallerySrc = stCur.src;
           pdpState.activeCaption = stCur.caption;
           updateStageVisuals();
+          renderThumbs();
         }
         renderDynamicControls(`[data-pdp-extra="${rawAttr}"]`);
       }));
 
       dynEl.querySelectorAll('[data-pdp-ral]').forEach(b => b.addEventListener('click', () => {
         pdpState.ralId = b.dataset.pdpRal;
+        pdpState.recolorFailed = false;
+        if (pdpState.ralId !== 'custom') customRecolorReqId++;
         if (pdpState.ralId === 'custom') {
           pdpState.urgent = false;
           const mk = getCurrentMapKey();
@@ -2357,11 +2694,7 @@
         if (p.colorImages && pdpState.ralId !== 'custom') {
           state.cardSwatches[p.id] = pdpState.ralId;
         }
-        const stCur = getStudioImageForCurrentState();
-        pdpState.activeGallerySrc = stCur.src;
-        pdpState.activeCaption = stCur.caption;
-        pdpState.activeContain = false;
-        pdpState.showingStudioSlot = true;
+        focusStudioSlot();
         updateStageVisuals();
         renderThumbs();
         renderDynamicControls(`[data-pdp-ral="${pdpState.ralId}"]`);
@@ -2374,26 +2707,36 @@
       let fanApi = null;
       if (fanBtn && fanPanel && window.SGIB_RECOLOR) {
         fanApi = window.SGIB_RECOLOR.mountRalFan(fanBtn, fanPanel, () => pdpState.customRal, pickedCode => {
+          if (tryAutoSwitchFreeBaseRal(pickedCode)) return;
+          const wasNonStudio = !pdpState.showingStudioSlot || pdpState.activeContain;
           pdpState.customRal = `RAL ${pickedCode}`;
+          pdpState.recolorFailed = false;
           if (custInp) {
             custInp.value = pdpState.customRal;
             custInp.classList.remove('is-invalid');
           }
-          pdpState.showingStudioSlot = true;
+          focusStudioSlot();
           updateCustomRalLiveFeedback();
           triggerCustomRecolorIfNeeded();
           updateStageVisuals();
+          if (wasNonStudio) renderThumbs();
+          syncPdpWaLink();
         });
       }
       if (custInp) {
         custInp.addEventListener('input', () => {
+          if (tryAutoSwitchFreeBaseRal(custInp.value)) return;
+          const wasNonStudio = !pdpState.showingStudioSlot || pdpState.activeContain;
           pdpState.customRal = custInp.value;
+          pdpState.recolorFailed = false;
           custInp.classList.remove('is-invalid');
-          pdpState.showingStudioSlot = true;
+          focusStudioSlot();
           updateCustomRalLiveFeedback();
           triggerCustomRecolorIfNeeded();
           updateStageVisuals();
-          if (fanApi) fanApi.refresh();
+          if (wasNonStudio) renderThumbs();
+          syncPdpWaLink();
+          if (fanApi) fanApi.refresh({ syncGroup: true });
         });
         updateCustomRalLiveFeedback();
       }
@@ -2413,7 +2756,7 @@
             inp.classList.add('is-invalid');
             inp.focus();
           }
-          showToast('Укажите 1–3 номера цвета по каталогу RAL K7 (например, RAL 7032)');
+          showToast('Укажите код цвета по каталогу RAL K7 (например, RAL 6016)');
           return;
         }
         const optsList = [];
@@ -2426,7 +2769,7 @@
         });
         if (pr.usesRal) {
           optsList.push(pr.isCustomRal
-            ? `Цвет: Свой RAL K7 (${pdpState.customRal.trim()}) · +5 раб. дн., порошок от +1\u00A0500\u00A0₽`
+            ? `Цвет: Свой RAL\u00A0K7 (${pdpState.customRal.trim()}) · +5 раб. дн., порошок от +1\u00A0500\u00A0₽`
             : `Цвет: ${ralObj.code} · ${ralObj.name}`);
         }
         if (pr.urgentEffective) optsList.push('Срок: Срочно 7 раб. дн. (+30%)');
@@ -2445,6 +2788,7 @@
         const colorKey = pr.usesRal
           ? (pr.isCustomRal ? `custom_${ralNormKey}` : pdpState.ralId)
           : 'noral';
+        const mirrored = isMirroredForCurrentState();
 
         addToCart({
           key: `${p.id}-${pdpState.finishIdx}-${pdpState.sizeIdx}-${extraKey}-${colorKey}-${pr.urgentEffective}`,
@@ -2455,6 +2799,7 @@
           isEstimateOnly: pr.isCustomRal,
           orderExtra: pr.orderExtra,
           customRalKey: ralNormKey,
+          mirror: mirrored,
           qty: 1,
           img: cartImgSrc,
           options: optsList
@@ -2502,6 +2847,10 @@
                   <div class="v3-specs-list__lbl">веер RAL + бирки SGIB</div>
                 </div>
               </div>
+              <div class="hero-cta" style="margin-bottom:16px;">
+                <button type="button" class="btn btn--primary" data-scroll-to="designers-3d">Скачать 3D-модели (3ddd.ru) ${ICONS.arrow}</button>
+                <button type="button" class="btn btn--outline" data-scroll-to="designers-form">Запросить веер и условия 10–15%</button>
+              </div>
               <div style="font-size:13px; color:var(--ink-2);">
                 Прямая почта для дизайнеров и комплектаторов: <a href="mailto:${DATA.brand.email}" style="font-weight:700; text-decoration:underline;">${DATA.brand.email}</a>
               </div>
@@ -2538,7 +2887,7 @@
               </div>
             </div>
 
-            <div style="background:#fff; border:1px solid var(--ink); padding:28px;">
+            <div id="designers-form" style="background:#fff; border:1px solid var(--ink); padding:28px;">
               <h3 class="h3" style="margin-bottom:8px;">Зарегистрироваться в программе дизайнеров</h3>
               <p style="font-size:13px; color:var(--ink-2); margin:0 0 18px;">Вышлем актуальный прайс-лист, условия выплат и согласуем отправку комплекта образцов.</p>
               <form class="quick-lead-form" data-form-type="b2b" style="display:flex; flex-direction:column; gap:12px;" novalidate>
@@ -2558,7 +2907,7 @@
       </section>
 
       <!-- CLICKABLE 3D MODELS LIBRARY -->
-      <section class="section">
+      <section class="section" id="designers-3d">
         <div class="wrap">
           <div class="sec-head">
             <div>
@@ -2645,7 +2994,7 @@
     },
     {
       id: 'powder',
-      title: 'Порошковый муар (RAL K7)',
+      title: 'Порошковый муар (RAL\u00A0K7)',
       shortTitle: 'Порошковый муар RAL',
       shortNote: 'Песчаная шагрень · любой цвет',
       img: 'assets/img/finish_powder.webp',
@@ -2655,7 +3004,7 @@
       feel: 'Тёплая, сухая, мелкозернистая тактильная поверхность (не скользит, не холодит руку).',
       care: 'Самый практичный вариант в быту: не остаются отпечатки, легко моется нейтральным мылом.',
       build: 'Полностью скрывает сварные швы — доступен скрытый крепёж на В2 и сварной конструктив В3.',
-      lead: '14 раб. дн. · В3 от 8\u00A0000\u00A0₽ (Пластина) / от 9\u00A0000\u00A0₽ (Г-профиль), 7 базовых цветов без доплаты; RAL K7 — 19 раб. дн. (+от 1\u00A0500\u00A0₽)',
+      lead: '14 раб. дн. · В3 от 8\u00A0000\u00A0₽ (Пластина) / от 9\u00A0000\u00A0₽ (Г-профиль), 7 базовых цветов без доплаты; RAL\u00A0K7 — от 19 раб. дн. (+5 раб. дн. к базовому сроку, порошок от +1\u00A0500\u00A0₽)',
       fits: 'Попадание в цвет плитки, стен или чёрной/цветной сантехники; подходит для всех 18 моделей каталога.'
     }
   ];
@@ -2676,45 +3025,40 @@
         <div class="wrap">
           <div class="sec-head" style="margin-bottom:14px;">
             <div>
-              <h1 class="h1" style="font-size:clamp(1.85rem, 3.3vw, 2.9rem);">Покрытия, сравнение фактур и палитра RAL K7</h1>
-              <p class="sec-head__sub" style="max-width:68ch;">Сравните 4 технологии обработки стали на одном и том же изделии в макро, включите лупу 2,2× для проверки зерна и подберите оттенок из каталога RAL K7.</p>
+              <h1 class="h1">4 вида обработки металла + 216 цветов RAL\u00A0K7</h1>
+              <p class="sec-head__sub" style="max-width:68ch;">Сравните 4 технологии обработки стали на одном и том же изделии в макро, включите лупу 2,2× для проверки зерна и примерьте любой из 216 оттенков RAL\u00A0Classic\u00A0K7 на Полке В3.</p>
             </div>
           </div>
 
           <div class="pokrytiya-anchors" role="navigation" aria-label="Разделы страницы покрытий">
             <button type="button" class="pokrytiya-anchor" data-scroll-to="pokrytiya-lab">Сравнить фактуры вживую</button>
-            <button type="button" class="pokrytiya-anchor" data-scroll-to="pokrytiya-details">Все 5 видов обработки</button>
+            <button type="button" class="pokrytiya-anchor" data-scroll-to="pokrytiya-details">4 вида обработки + панели</button>
             <button type="button" class="pokrytiya-anchor" data-scroll-to="pokrytiya-choose">Как выбрать за 30 сек.</button>
-            <button type="button" class="pokrytiya-anchor" data-scroll-to="pokrytiya-ral">Палитра RAL K7 и веер</button>
+            <button type="button" class="pokrytiya-anchor" data-scroll-to="pokrytiya-ral">Палитра 216 цветов RAL\u00A0K7</button>
             <button type="button" class="pokrytiya-anchor" data-scroll-to="pokrytiya-care">Монтаж и уход</button>
           </div>
 
           <div class="compare-box" id="satinMatteCompare">
-            <div class="compare-box__head">
-              <div class="compare-presets" role="group" aria-label="Готовые пары для сравнения">
-                <button type="button" class="compare-preset is-active" data-compare-preset="satin:matte">Сатинирование ↔ Матование</button>
-                <button type="button" class="compare-preset" data-compare-preset="satin:titanium">Сатинирование ↔ Нитрид титана</button>
-                <button type="button" class="compare-preset" data-compare-preset="satin:powder">Сатинирование ↔ Порошковый муар</button>
+            <div class="compare-toolbar">
+              <div class="compare-toolbar__pickers">
+                <label class="compare-picker">
+                  <span class="compare-picker__side">Слева:</span>
+                  <select id="compareLeftSelect" class="compare-picker__select" aria-label="Покрытие на левой стороне сравнения">
+                    ${POKRYTIYA_LAB.map(f => `<option value="${f.id}" ${f.id === 'satin' ? 'selected' : ''}>${esc(f.title)}</option>`).join('')}
+                  </select>
+                </label>
+                <span class="compare-toolbar__vs" aria-hidden="true">↔</span>
+                <label class="compare-picker">
+                  <span class="compare-picker__side">Справа:</span>
+                  <select id="compareRightSelect" class="compare-picker__select" aria-label="Покрытие на правой стороне сравнения">
+                    ${POKRYTIYA_LAB.map(f => `<option value="${f.id}" ${f.id === 'matte' ? 'selected' : ''}>${esc(f.title)}</option>`).join('')}
+                  </select>
+                </label>
               </div>
               <div class="compare-tools">
-                <button type="button" class="compare-tool-btn" id="compareZoomBtn" aria-pressed="false">Макро-лупа 2,2×</button>
+                <button type="button" class="compare-tool-btn" id="compareZoomBtn" aria-pressed="false">Лупа 2,2×</button>
                 <button type="button" class="compare-tool-btn" id="compareLightboxBtn">На весь экран</button>
               </div>
-            </div>
-
-            <div class="compare-pickers">
-              <label class="compare-picker">
-                <span class="compare-picker__side">Слева:</span>
-                <select id="compareLeftSelect" class="compare-picker__select" aria-label="Покрытие на левой стороне сравнения">
-                  ${POKRYTIYA_LAB.map(f => `<option value="${f.id}" ${f.id === 'satin' ? 'selected' : ''}>${esc(f.title)}</option>`).join('')}
-                </select>
-              </label>
-              <label class="compare-picker">
-                <span class="compare-picker__side">Справа:</span>
-                <select id="compareRightSelect" class="compare-picker__select" aria-label="Покрытие на правой стороне сравнения">
-                  ${POKRYTIYA_LAB.map(f => `<option value="${f.id}" ${f.id === 'matte' ? 'selected' : ''}>${esc(f.title)}</option>`).join('')}
-                </select>
-              </label>
             </div>
 
             <div class="compare-stage" id="compareStage">
@@ -2850,7 +3194,7 @@
             <div class="choose-guide-card">
               <div>
                 <div class="choose-guide-card__q">Задача: попасть точно в цвет плитки, стен или чёрных смесителей</div>
-                <div class="choose-guide-card__a" style="margin-top:6px;">→ Порошковый муар (7 базовых + 200+ RAL K7)</div>
+                <div class="choose-guide-card__a" style="margin-top:6px;">→ Порошковый муар (7 базовых + 216 оттенков RAL\u00A0K7)</div>
                 <div class="choose-guide-card__why" style="margin-top:6px;">Не бликует, не собирает отпечатки, позволяет делать скрытый крепёж на В2 и срочное изготовление за 7 раб. дней.</div>
               </div>
               <div><a href="#/catalog" class="link-arrow" style="font-size:13px;">Смотреть каталог в 7 цветах ${ICONS.arrow}</a></div>
@@ -2901,11 +3245,11 @@
                   <td data-label="Срок" class="tabular">14 раб. дн.</td>
                 </tr>
                 <tr>
-                  <td data-label="Покрытие"><strong>Порошковый муар (RAL K7)</strong></td>
-                  <td data-label="Внешний вид">Любой из 200+ оттенков RAL K7</td>
+                  <td data-label="Покрытие"><strong>Порошковый муар (RAL\u00A0K7)</strong></td>
+                  <td data-label="Внешний вид">Любой из 216 оттенков RAL\u00A0K7</td>
                   <td data-label="Сборка">Сварка или гиб (швы скрыты)</td>
                   <td data-label="Срочно 7 дн.">Нет</td>
-                  <td data-label="Срок" class="tabular">19 раб. дн. (+от 1\u00A0500\u00A0₽)</td>
+                  <td data-label="Срок" class="tabular">от 19 раб. дн. (+5 раб. дн. к базовому сроку, порошок от +1\u00A0500\u00A0₽)</td>
                 </tr>
                 <tr>
                   <td data-label="Покрытие"><strong>Ручное сатинирование</strong></td>
@@ -2939,7 +3283,7 @@
         <div class="wrap">
           <div class="sec-head" style="margin-bottom:20px;">
             <div>
-              <h2 class="h2">Палитра порошкового окрашивания RAL K7</h2>
+              <h2 class="h2">Палитра порошкового окрашивания RAL\u00A0K7</h2>
               <p class="sec-head__sub">7 базовых цветов всегда в работе без доплаты за закупку порошка. Нажмите на карточку, чтобы увеличить.</p>
             </div>
           </div>
@@ -2966,7 +3310,7 @@
               <div style="padding:14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
                 <div>
                   <div style="font-weight:700; font-size:14px;">216 оттенков</div>
-                  <div style="font-size:12px; color:var(--ink-2);">Свой цвет RAL K7 (+5 раб. дн.)</div>
+                  <div style="font-size:12px; color:var(--ink-2);">Свой цвет RAL\u00A0K7 (+5 раб. дн.)</div>
                 </div>
                 <span class="swatch swatch--custom" style="cursor:default;"></span>
               </div>
@@ -2976,13 +3320,13 @@
 
           <div class="ral-explorer">
             <div class="ral-explorer__controls">
-              <strong style="font-size:16px;">Примерить любой код из каталога RAL Classic K7</strong>
+              <strong style="font-size:17px;">Интерактивная примерка 216 цветов RAL\u00A0Classic\u00A0K7 на Полке В3</strong>
               <p style="margin:0; font-size:13px; color:var(--ink-2); line-height:1.45;">
-                По NCS не работаем. Введите 4 цифры кода (или выберите популярный дизайнерский оттенок ниже) — для заказа советуем указать сразу 2–3 близких номера, чтобы мы проверили наличие порошка в цехе.
+                По NCS не красим. Введите 4 цифры кода или выберите оттенок в веере ниже — Полка В3 сразу перекрасится в реальном времени.
               </p>
               <div class="ral-explorer__input-row">
-                <input type="text" id="pokrytiyaRalInput" class="ral-explorer__input" value="7016" maxlength="16" placeholder="Например: 7016 или RAL 6005" aria-label="Поиск оттенка по коду RAL K7">
-                <a href="#/polki-v-nishu?ral=7016" id="pokrytiyaRalCalcLink" class="btn btn--outline">Рассчитать Полку В3</a>
+                <input type="text" id="pokrytiyaRalInput" class="ral-explorer__input" value="7016" maxlength="16" placeholder="Например: 7016 или RAL 6016" aria-label="Поиск оттенка по коду RAL K7">
+                <button type="button" id="pokrytiyaRalApplyBtn" class="btn btn--outline btn--sm">Применить</button>
               </div>
               <div class="ral-explorer__chips" role="group" aria-label="Популярные оттенки RAL K7">
                 <button type="button" class="ral-explorer__chip" data-ral-sample="7016"><span class="ral-explorer__dot" style="background:#293133;"></span>7016 Антрацит</button>
@@ -2992,12 +3336,30 @@
                 <button type="button" class="ral-explorer__chip" data-ral-sample="8017"><span class="ral-explorer__dot" style="background:#45322E;"></span>8017 Шоколад</button>
                 <button type="button" class="ral-explorer__chip" data-ral-sample="5008"><span class="ral-explorer__dot" style="background:#26252D;"></span>5008 Серо-синий</button>
               </div>
+              <div class="ral-fan-wrap">
+                <button type="button" class="ral-fan-toggle ral-fan-toggle--light" id="pokrytiyaRalFanBtn" aria-expanded="false" aria-controls="pokrytiyaRalFanPanel">
+                  <span>Открыть веер RAL\u00A0Classic\u00A0K7 (216 цветов)</span>
+                  <span class="ral-fan-toggle__chev" aria-hidden="true">▾</span>
+                </button>
+                <div class="ral-fan-panel" id="pokrytiyaRalFanPanel"></div>
+              </div>
+              <div>
+                <a href="#/polki-v-nishu?ral=7016" id="pokrytiyaRalCalcLink" class="btn btn--primary">Рассчитать Полку В3 в этом цвете ${ICONS.arrow}</a>
+              </div>
             </div>
-            <div class="ral-explorer__preview" id="pokrytiyaRalPreview">
-              <div class="ral-explorer__swatch" id="pokrytiyaRalSwatch" style="background:#293133;"></div>
-              <div style="min-width:0;">
-                <div style="font-size:15px; font-weight:700;" id="pokrytiyaRalTitle">RAL 7016 · Антрацитово-серый</div>
-                <div style="font-size:12px; color:var(--ink-2); margin-top:4px; line-height:1.4;" id="pokrytiyaRalMeta">Заказной порошок RAL K7: +5 раб. дн. к базовому сроку, доплата от 1\u00A0500\u00A0₽ на весь объём заказа.</div>
+            <div class="ral-explorer__preview-col">
+              <div class="ral-explorer__stage" id="pokrytiyaRalStage" title="Нажмите, чтобы увеличить Полку В3 во весь экран">
+                <img id="pokrytiyaRalImg" src="assets/img/v3_ral7037.webp" alt="Полка В3 — примерка RAL 7016">
+                <div class="calc-stage__shimmer" aria-hidden="true"></div>
+                <button type="button" class="pdp-zoom-btn" id="pokrytiyaRalZoomBtn" aria-label="Увеличить превью Полки В3">⊕ Увеличить</button>
+                <div class="pdp-stage__badge tabular" id="pokrytiyaRalBadge">RAL 7016 · Антрацитово-серый</div>
+              </div>
+              <div class="ral-explorer__preview" id="pokrytiyaRalPreview">
+                <div class="ral-explorer__swatch" id="pokrytiyaRalSwatch" style="background:#293133;"></div>
+                <div style="min-width:0;">
+                  <div style="font-size:14px; font-weight:700;" id="pokrytiyaRalTitle">RAL 7016 · Антрацитово-серый</div>
+                  <div style="font-size:12px; color:var(--ink-2); margin-top:4px; line-height:1.4;" id="pokrytiyaRalMeta">Заказной порошок RAL\u00A0K7: +5 раб. дн. к базовому сроку, доплата от 1\u00A0500\u00A0₽ на весь объём заказа.</div>
+                </div>
               </div>
             </div>
           </div>
@@ -3055,7 +3417,7 @@
       </div>
       <section class="section section--tight" style="border-top:1px solid var(--line);">
         <div class="wrap">
-          <h1 class="h1" style="font-size:clamp(1.8rem, 3.2vw, 2.9rem); margin-bottom:28px;">Доставка, оплата, сроки и гарантия</h1>
+          <h1 class="h1" style="margin-bottom:28px;">Доставка, оплата, сроки и гарантия</h1>
           <div class="data-table-wrap" style="margin-bottom:36px;">
             <table class="data-table">
               <thead><tr><th>Направление / категория</th><th>Способ доставки</th><th>Условия</th></tr></thead>
@@ -3077,7 +3439,7 @@
                 </tr>
                 <tr>
                   <td data-label="Категория"><strong>Самовывоз с производства</strong></td>
-                  <td data-label="Способ доставки">ЛО, Аннинское г.п., д. Пески, ул. Кооперативная, 6</td>
+                  <td data-label="Способ доставки">${esc(DATA.brand.addressShort)}</td>
                   <td data-label="Условия">Бесплатно по предварительному согласованию времени</td>
                 </tr>
               </tbody>
@@ -3106,7 +3468,7 @@
                     <td data-label="Примечание">Стеллаж 2, ручная шлифовка AISI 304 (17 раб. дн.), нитрид титана (21 раб. день)</td>
                   </tr>
                   <tr>
-                    <td data-label="Тип заказа"><strong>Индивидуальный цвет по RAL K7</strong></td>
+                    <td data-label="Тип заказа"><strong>Индивидуальный цвет по RAL\u00A0K7</strong></td>
                     <td data-label="Срок" class="tabular">+5 раб. дн.</td>
                     <td data-label="Примечание">Закупка порошка под заказ (от +1\u00A0500\u00A0₽ на весь объём заказа по счёту цеха)</td>
                   </tr>
@@ -3124,7 +3486,7 @@
             <div class="info-card info-card--sheet">
               <h2 class="h3" style="margin-bottom:10px;">Порядок оплаты</h2>
               <p style="font-size:14px; color:var(--ink-2); margin:0 0 12px;">
-                После оформления заказа менеджер проверяет параметры заказа, размеры (для индивидуальных изделий) и наличие выбранного цвета RAL K7. Затем направляется ссылка на оплату (СБП / банковская карта) или безналичный счёт для юрлиц и дизайнеров на <strong>ИП Бельчевскую Марию Юрьевну</strong>.
+                После оформления заказа менеджер проверяет параметры заказа, размеры (для индивидуальных изделий) и наличие выбранного цвета RAL\u00A0K7. Затем направляется ссылка на оплату (СБП / банковская карта) или безналичный счёт для юрлиц и дизайнеров на <strong>ИП Бельчевскую Марию Юрьевну</strong>.
               </p>
               <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:13px; margin-top:auto; padding-top:8px;">
                 <a href="#/public_oferta" style="font-weight:700; text-decoration:underline;">Публичная оферта</a>
@@ -3141,7 +3503,7 @@
                 <strong>Стандартные серийные изделия:</strong> покупатель вправе отказаться от товара надлежащего качества в течение <strong>7 дней</strong> после получения при сохранении товарного вида и потребительских свойств (ст. 26.1 п. 4 Закона РФ «О защите прав потребителей»).
               </p>
               <p style="font-size:14px; color:var(--ink-2); margin:0;">
-                <strong>Индивидуальные заказы:</strong> изделия, изготовленные по индивидуальным размерам ниши, чертежам или в заказном цвете RAL K7, относятся к индивидуально-определённым товарам и возврату надлежащего качества не подлежат (ст. 26.1 ЗоЗПП).
+                <strong>Индивидуальные заказы:</strong> изделия, изготовленные по индивидуальным размерам ниши, чертежам или в заказном цвете RAL\u00A0K7, относятся к индивидуально-определённым товарам и возврату надлежащего качества не подлежат (ст. 26.1 ЗоЗПП).
               </p>
             </div>
           </div>
@@ -3157,68 +3519,60 @@
       </div>
       <section class="section section--tight" style="border-top:1px solid var(--line);">
         <div class="wrap">
-          <h1 class="h1" style="font-size:clamp(1.8rem, 3.2vw, 2.9rem); margin-bottom:28px;">Контакты производства SGIB</h1>
-          <div class="split-2">
-            <div style="display:flex; flex-direction:column; gap:18px;">
-              <div style="padding:22px; border:1px solid var(--ink);">
-                <div style="font-size:12px; color:var(--ink-muted); font-weight:700; text-transform:uppercase;">Связь с менеджером</div>
-                <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
-                  <a href="${DATA.brand.phoneHref}" style="font-size:24px; font-weight:700;" class="tabular">${esc(DATA.brand.phoneDisplay)}</a>
-                  <a href="mailto:${DATA.brand.email}" style="font-size:16px; text-decoration:underline;">${esc(DATA.brand.email)}</a>
-                </div>
-                <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
-                  <a href="${waLink('Здравствуйте! Подскажите по заказу SGIB.')}" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm">${ICONS.wa} Написать в WhatsApp</a>
-                  <a href="${DATA.brand.phoneHref}" class="btn btn--outline btn--sm tabular">Позвонить</a>
-                  <a href="mailto:${DATA.brand.email}" class="btn btn--outline btn--sm">Написать на почту</a>
-                </div>
-                <div class="review-note">По решению владельца ссылки на VK и Telegram вынесены только в подвал; на первом плане — WhatsApp, телефон и почта.</div>
-              </div>
+          <h1 class="h1" style="margin-bottom:28px;">Контакты производства SGIB</h1>
 
-              <div style="padding:22px; border:1px solid var(--line); background:var(--bg-sheet);">
-                <div style="font-size:12px; color:var(--ink-muted); font-weight:700; text-transform:uppercase;">Производство и самовывоз</div>
-                <div style="font-size:16px; font-weight:700; margin-top:8px;">${esc(DATA.brand.address)}</div>
-                <div style="font-size:13px; color:var(--ink-2); margin-top:6px;">${esc(DATA.brand.workHours)}</div>
-                <div style="margin-top:14px;">
-                  <a href="${DATA.brand.yandexMapUrl}" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">Построить маршрут в Яндекс Картах ${ICONS.ext}</a>
-                </div>
+          <div class="split-2 split-2--stretch">
+            <div class="contact-card contact-card--primary">
+              <div class="contact-card__eyebrow">Связь и самовывоз</div>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <a href="${DATA.brand.phoneHref}" style="font-size:24px; font-weight:700; line-height:1.2;" class="tabular">${esc(DATA.brand.phoneDisplay)}</a>
+                <a href="mailto:${DATA.brand.email}" style="font-size:15px; text-decoration:underline; width:fit-content;">${esc(DATA.brand.email)}</a>
               </div>
+              <div>
+                <a href="${waLink('Здравствуйте! Подскажите по заказу SGIB.')}" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm">${ICONS.wa} Написать в WhatsApp</a>
+              </div>
+              <div class="contact-card__divider">
+                <div style="font-size:15px; font-weight:700;">${esc(DATA.brand.address)}</div>
+                <div style="font-size:13px; color:var(--ink-2); margin-top:4px;">${esc(DATA.brand.workHours)}</div>
+              </div>
+              <div class="review-note">По решению владельца ссылки на VK и Telegram вынесены только в подвал; на первом плане — WhatsApp, телефон и почта.</div>
             </div>
 
-            <div style="display:flex; flex-direction:column; gap:18px;">
-              <div style="padding:24px; border:1px solid var(--line); background:#fff;">
-                <div style="font-size:12px; color:var(--ink-muted); font-weight:700; text-transform:uppercase; margin-bottom:14px;">Юридические реквизиты продавца</div>
-                <div class="spec-rows tabular" style="border-bottom:none; padding-bottom:0;">
-                  <div class="spec-row"><span>Продавец</span><span>${esc(DATA.brand.legalName)}</span></div>
-                  <div class="spec-row"><span>ИНН</span><span>${esc(DATA.brand.inn)}</span></div>
-                  <div class="spec-row"><span>ОГРНИП</span><span>${esc(DATA.brand.ogrnip)}</span></div>
-                  <div class="spec-row"><span>Банковские реквизиты</span><span style="font-weight:400; color:var(--ink-2);">Направляются в счёте на оплату</span></div>
-                </div>
-                <div class="review-note">Подставим расчётный счёт, БИК и корр. счёт нового ИП после получения от Марии.</div>
-                <button type="button" class="btn btn--outline btn--sm" id="copyReqBtn" style="margin-top:18px;">Скопировать реквизиты</button>
+            <div class="contact-card">
+              <div class="contact-card__eyebrow">Юридические реквизиты продавца</div>
+              <div class="spec-rows tabular" style="border-bottom:none; padding-bottom:0;">
+                <div class="spec-row"><span>Продавец</span><span>${esc(DATA.brand.legalName)}</span></div>
+                <div class="spec-row"><span>ИНН</span><span>${esc(DATA.brand.inn)}</span></div>
+                <div class="spec-row"><span>ОГРНИП</span><span>${esc(DATA.brand.ogrnip)}</span></div>
+                <div class="spec-row"><span>Банковские реквизиты</span><span style="font-weight:400; color:var(--ink-2);">Направляются в счёте на оплату</span></div>
               </div>
+              <div class="review-note">Подставим расчётный счёт, БИК и корр. счёт нового ИП после получения от Марии.</div>
+              <div class="contact-card__foot">
+                <button type="button" class="btn btn--outline btn--sm" id="copyReqBtn">Скопировать реквизиты</button>
+              </div>
+            </div>
+          </div>
 
-              <div class="map-frame">
-                <div style="padding:16px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:#fff; border-bottom:1px solid var(--line);">
-                  <div>
-                    <div style="font-size:13px; font-weight:700;">Карта проезда — цех SGIB (д. Пески)</div>
-                    <div style="font-size:12px; color:var(--ink-muted);">Аннинское городское поселение, ул. Кооперативная, 6 (15 мин от КАД)</div>
-                  </div>
-                  <a href="${DATA.brand.yandexMapUrl}" target="_blank" rel="noopener noreferrer" class="link-arrow">Построить маршрут ${ICONS.ext}</a>
-                </div>
-                <div class="map-frame__embed">
-                  <iframe
-                    src="https://yandex.ru/map-widget/v1/?ll=30.067448%2C59.785803&mode=whatshere&whatshere%5Bpoint%5D=30.067448%2C59.785803&whatshere%5Bzoom%5D=16&z=16"
-                    title="Интерактивная Яндекс Карта — производство SGIB (д. Пески, ул. Кооперативная, 6)"
-                    loading="lazy"
-                    referrerpolicy="no-referrer-when-downgrade"
-                    allowfullscreen>
-                  </iframe>
-                </div>
-                <div style="padding:16px 18px; background:var(--bg-sheet); border-top:1px solid var(--line); font-size:13px; color:var(--ink-2); display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
-                  <span>Координаты для навигатора: <strong>59.7858° N, 30.0674° E</strong> · въезд по предварительному звонку менеджеру.</span>
-                  <a href="${DATA.brand.phoneHref}" class="btn btn--sm btn--primary tabular">Позвонить перед выездом</a>
-                </div>
+          <div class="map-frame map-frame--wide">
+            <div style="padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:#fff; border-bottom:1px solid var(--line);">
+              <div>
+                <div style="font-size:14px; font-weight:700;">Карта проезда — цех SGIB (д. Пески)</div>
+                <div style="font-size:12px; color:var(--ink-muted);">${esc(DATA.brand.addressMapNote)}</div>
               </div>
+              <a href="${DATA.brand.yandexMapUrl}" target="_blank" rel="noopener noreferrer" class="link-arrow">Построить маршрут ${ICONS.ext}</a>
+            </div>
+            <div class="map-frame__embed">
+              <iframe
+                src="${esc(DATA.brand.mapEmbedUrl)}"
+                title="${esc(DATA.brand.mapTitle)}"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                allowfullscreen>
+              </iframe>
+            </div>
+            <div style="padding:16px 20px; background:var(--bg-sheet); border-top:1px solid var(--line); font-size:13px; color:var(--ink-2); display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
+              <span>Координаты для навигатора: <strong class="tabular">${esc(DATA.brand.coordsLabel)}</strong> · въезд по предварительному звонку менеджеру.</span>
+              <a href="${DATA.brand.phoneHref}" class="btn btn--sm btn--primary tabular">Позвонить перед выездом</a>
             </div>
           </div>
         </div>
@@ -3233,21 +3587,21 @@
       </div>
       <section class="section section--tight" style="border-top:1px solid var(--line);">
         <div class="wrap">
-          <h1 class="h1" style="font-size:clamp(1.7rem, 2.8vw, 2.5rem); margin-bottom:20px;">Публичная оферта</h1>
+          <h1 class="h1" style="margin-bottom:20px;">Публичная оферта</h1>
           <div class="review-note" style="margin-bottom:20px;">Структура оферты приведена к новому ИП Бельчевская М.Ю. и 12-месячной гарантии. После проверки юристом подставляется утверждённый текст.</div>
           <div class="prose">
             <p><strong>Продавец:</strong> ${esc(DATA.brand.legalName)}, ИНН ${esc(DATA.brand.inn)}, ОГРНИП ${esc(DATA.brand.ogrnip)}. Адрес производства: ${esc(DATA.brand.address)}. Контакты: ${esc(DATA.brand.phoneDisplay)}, ${esc(DATA.brand.email)}.</p>
             <h2>1. Предмет договора</h2>
             <p>Продавец обязуется изготовить и передать в собственность Покупателю металлические полки и мебель SGIB по согласованной спецификации, а Покупатель обязуется оплатить и принять товар на условиях настоящей оферты.</p>
             <h2>2. Порядок оформления и оплаты заказа</h2>
-            <p>Оформление заявки на сайте не является списанием средств. После проверки размеров, конструктива и наличия выбранного порошка RAL K7 менеджер направляет Покупателю подтверждённую спецификацию и ссылку на оплату (СБП / карта) или счёт на безналичный расчёт. Оплата означает акцепт настоящей оферты.</p>
+            <p>Оформление заявки на сайте не является списанием средств. После проверки размеров, конструктива и наличия выбранного порошка RAL\u00A0K7 менеджер направляет Покупателю подтверждённую спецификацию и ссылку на оплату (СБП / карта) или счёт на безналичный расчёт. Оплата означает акцепт настоящей оферты.</p>
             <h2>3. Сроки изготовления и доставка</h2>
-            <p>Стандартный срок изготовления составляет от 14 до 21 рабочего дня в зависимости от модели и покрытия. Доставка по России осуществляется транспортными компаниями СДЭК и ПЭК (в жёсткой обрешётке для крупногабаритной мебели), по Санкт-Петербургу — Яндекс Доставкой, либо самовывозом с производства.</p>
+            <p>Для позиций в наличии на складе (Полка В4, Консоль в базовых цветах) отгрузка составляет <strong>2–6 рабочих дней</strong>. Стандартный срок изготовления под заказ — <strong>14–21 рабочий день</strong> в зависимости от модели и покрытия (+5 рабочих дней при индивидуальном цвете RAL\u00A0K7). Для полок В1, В2 и В3 в стандартных цветах порошкового окрашивания доступно <strong>срочное изготовление за 7 рабочих дней (+30% к стоимости)</strong> при наличии свободного производственного слота. Доставка по России осуществляется транспортными компаниями СДЭК и ПЭК (в жёсткой обрешётке для крупногабаритной мебели), по Санкт-Петербургу — Яндекс Доставкой, либо самовывозом с производства.</p>
             <h2>4. Гарантия и возврат (ст. 19, 26.1 ЗоЗПП)</h2>
             <ul>
               <li>Гарантийный срок на все изделия SGIB составляет <strong>12 месяцев</strong> со дня передачи товара Покупателю.</li>
               <li>Серийные товары надлежащего качества можно вернуть в течение <strong>7 календарных дней</strong> после получения при сохранении товарного вида и потребительских свойств.</li>
-              <li>Изделия, изготовленные по индивидуальным размерам ниши, чертежам или в заказном цвете RAL K7, относятся к индивидуально-определённым товарам и возврату надлежащего качества не подлежат (ст. 26.1 п. 4 ЗоЗПП).</li>
+              <li>Изделия, изготовленные по индивидуальным размерам ниши, чертежам или в заказном цвете RAL\u00A0K7, относятся к индивидуально-определённым товарам и возврату надлежащего качества не подлежат (ст. 26.1 п. 4 ЗоЗПП).</li>
             </ul>
           </div>
         </div>
@@ -3262,7 +3616,7 @@
       </div>
       <section class="section section--tight" style="border-top:1px solid var(--line);">
         <div class="wrap">
-          <h1 class="h1" style="font-size:clamp(1.7rem, 2.8vw, 2.5rem); margin-bottom:20px;">Политика обработки персональных данных</h1>
+          <h1 class="h1" style="margin-bottom:20px;">Политика обработки персональных данных</h1>
           <div class="review-note" style="margin-bottom:20px;">Документ подготовлен в соответствии со ст. 18.1 152-ФЗ на реквизиты нового ИП Бельчевская М.Ю. (подлежит финальной сверке с юристом и уведомлению РКН).</div>
           <div class="prose">
             <p><strong>Оператор персональных данных:</strong> ${esc(DATA.brand.legalName)} (ИНН ${esc(DATA.brand.inn)}, ОГРНИП ${esc(DATA.brand.ogrnip)}). Обращения по вопросам ПДн: <a href="mailto:${DATA.brand.email}" style="text-decoration:underline;">${esc(DATA.brand.email)}</a>.</p>
@@ -3288,7 +3642,7 @@
       </div>
       <section class="section section--tight" style="border-top:1px solid var(--line);">
         <div class="wrap">
-          <h1 class="h1" style="font-size:clamp(1.7rem, 2.8vw, 2.6rem); margin-bottom:18px;">Система лояльности SGIB</h1>
+          <h1 class="h1" style="margin-bottom:18px;">Система лояльности SGIB</h1>
           <p class="lead" style="margin-bottom:28px;">
             Приятные бонусы и специальные условия для постоянных клиентов, студий и покупателей, которые делятся фотографиями готовых интерьеров с нашими изделиями.
           </p>
@@ -3558,6 +3912,25 @@
       });
     });
 
+    // Global smooth in-page scroll anchors (Pokrytiya, Polki-v-nishu, Designers)
+    document.querySelectorAll('[data-scroll-to]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const el = document.getElementById(btn.dataset.scrollTo);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    // Clickable 4-construct .schema-card illustrations on /polki-v-nishu -> fullscreen Lightbox with zoom
+    const schemaBtns = document.querySelectorAll('[data-schema-idx]');
+    if (schemaBtns.length) {
+      const schemaSlides = V3_SCHEMA_CARDS.map(sc => ({ src: sc.src, caption: sc.lightboxCap }));
+      schemaBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          openLightbox(schemaSlides, Number(btn.dataset.schemaIdx) || 0);
+        });
+      });
+    }
+
     // Homepage category filter — updates ONLY #homeProdGrid WITHOUT calling route() (zero scroll jump!)
     document.querySelectorAll('[data-home-filter]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -3569,10 +3942,8 @@
         });
         const grid = document.getElementById('homeProdGrid');
         if (grid) {
-          const filtered = state.homeFilter === 'all'
-            ? DATA.products.slice(0, 12)
-            : DATA.products.filter(p => p.category === state.homeFilter);
-          grid.innerHTML = filtered.map(renderProductCard).join('');
+          const filtered = getHomeProducts(state.homeFilter);
+          grid.innerHTML = filtered.map(p => renderProductCard(p)).join('');
           bindCardSwatches(grid);
         }
       });
@@ -3609,9 +3980,10 @@
 
       const updateCatalogGrid = () => {
         const items = filterAndSortCatalog(baseItems);
+        const cardOpts = { stainlessOnly: state.catalogControls.stainless };
         if (countEl) countEl.textContent = `Показано: ${items.length} из ${baseItems.length}`;
         if (gridEl) {
-          gridEl.innerHTML = items.length ? items.map(renderProductCard).join('') : `
+          gridEl.innerHTML = items.length ? items.map(p => renderProductCard(p, cardOpts)).join('') : `
             <div style="grid-column:1/-1; padding:42px 24px; border:1px solid var(--line); background:var(--bg-sheet); text-align:center;">
               <div style="font-size:17px; font-weight:700; margin-bottom:8px;">По выбранным параметрам ничего не найдено</div>
               <p style="font-size:14px; color:var(--ink-2); margin:0 0 18px;">Попробуйте снять один из фильтров или очистить строку поиска.</p>
@@ -3750,7 +4122,7 @@
           const on = stageEl.classList.toggle('is-zoomed');
           zoomBtn.classList.toggle('is-active', on);
           zoomBtn.setAttribute('aria-pressed', String(on));
-          zoomBtn.textContent = on ? 'Общий план 1×' : 'Макро-лупа 2,2×';
+          zoomBtn.textContent = on ? 'Общий план 1×' : 'Лупа 2,2×';
           if (scaleHintEl) {
             scaleHintEl.textContent = on ? 'Full HD макро · масштаб 2,2× (увеличение сгиба)' : 'Full HD макро · масштаб 1:1';
           }
@@ -3769,14 +4141,6 @@
         });
       }
 
-      // Smooth in-page anchors on /pokrytiya
-      document.querySelectorAll('[data-scroll-to]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const el = document.getElementById(btn.dataset.scrollTo);
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-      });
-
       // Lightbox on the 4 finish showcase cards
       const labSlides = POKRYTIYA_LAB.map(f => ({ src: f.img, caption: f.caption }));
       document.querySelectorAll('[data-pokr-zoom]').forEach(btn => {
@@ -3792,45 +4156,158 @@
         });
       });
 
-      // Live RAL K7 explorer on /pokrytiya
+      // Interactive Live V3 Recolor RAL K7 Explorer + 216-Color Fan on /pokrytiya
       const ralInp = document.getElementById('pokrytiyaRalInput');
+      const ralApplyBtn = document.getElementById('pokrytiyaRalApplyBtn');
       const ralSw = document.getElementById('pokrytiyaRalSwatch');
       const ralTit = document.getElementById('pokrytiyaRalTitle');
       const ralMeta = document.getElementById('pokrytiyaRalMeta');
       const ralCalcLink = document.getElementById('pokrytiyaRalCalcLink');
-      const syncRalExplorer = () => {
+      const ralStageEl = document.getElementById('pokrytiyaRalStage');
+      const ralImgEl = document.getElementById('pokrytiyaRalImg');
+      const ralBadgeEl = document.getElementById('pokrytiyaRalBadge');
+      const ralZoomBtn = document.getElementById('pokrytiyaRalZoomBtn');
+      const ralFanBtn = document.getElementById('pokrytiyaRalFanBtn');
+      const ralFanPanel = document.getElementById('pokrytiyaRalFanPanel');
+
+      const v3Prod = DATA.products.find(p => p.id === 'v3');
+      const defaultExplorerSrc = 'assets/img/v3_ral7037.webp';
+      let ralExpReqId = 0;
+      let currentExplorerSrc = defaultExplorerSrc;
+      let currentExplorerCap = 'Полка В3 · RAL 7016 · Антрацитово-серый';
+      let pokrFanApi = null;
+
+      const openExplorerLightbox = () => {
+        if (!currentExplorerSrc) return;
+        openLightbox([{ src: currentExplorerSrc, caption: currentExplorerCap }], 0);
+      };
+      if (ralStageEl) ralStageEl.addEventListener('click', openExplorerLightbox);
+      if (ralZoomBtn) ralZoomBtn.addEventListener('click', e => { e.stopPropagation(); openExplorerLightbox(); });
+
+      const syncRalExplorer = (syncFanGroup) => {
         if (!ralInp || !ralSw || !ralTit || !ralMeta) return;
         const val = ralInp.value.trim();
         const m = lookupRalK7(val);
         if (m) {
           ralSw.style.background = m.hex;
-          const baseMatch = DATA.ralColors.find(r => r.code === m.code);
+          const freeHit = findFreeBaseRal(m.digits);
+          const baseMatch = freeHit ? DATA.ralColors.find(r => r.id === freeHit.ralId) : null;
+          const isFile = Boolean(window.SGIB_RECOLOR && window.SGIB_RECOLOR.isFileProtocol());
           ralTit.textContent = baseMatch
-            ? `${m.code} · ${m.name} (в палитре SGIB: «${baseMatch.name}»)`
+            ? `${m.code} · ${m.name} (базовый цвет SGIB: «${baseMatch.name}»)`
             : `${m.code} · ${m.name}`;
-          ralMeta.textContent = baseMatch
-            ? 'Это стандартный цвет SGIB — всегда в работе без доплаты за закупку порошка (срок 14 раб. дн.).'
-            : 'Заказной порошок RAL K7: +5 раб. дн. к базовому сроку, доплата от 1\u00A0500\u00A0₽ на весь объём заказа.';
+          if (ralBadgeEl) ralBadgeEl.textContent = `${m.code} · ${m.name}`;
+          currentExplorerCap = `Полка В3 · ${m.code} · ${m.name}`;
           if (ralCalcLink) {
-            const digits = m.code.replace(/\D/g, '');
-            ralCalcLink.setAttribute('href', `#/polki-v-nishu?ral=${digits}`);
+            ralCalcLink.setAttribute('href', `#/polki-v-nishu?ral=${m.digits}`);
+          }
+
+          if (baseMatch && v3Prod && v3Prod.colorImages && v3Prod.colorImages[baseMatch.id]) {
+            ralExpReqId++;
+            const stdSrc = v3Prod.colorImages[baseMatch.id];
+            currentExplorerSrc = stdSrc;
+            if (ralStageEl) ralStageEl.classList.remove('is-recoloring');
+            if (ralImgEl) {
+              ralImgEl.src = stdSrc;
+              ralImgEl.alt = currentExplorerCap;
+            }
+            ralMeta.textContent = 'Входит в 7 стандартных цветов SGIB — без доплаты +1\u00A0500\u00A0₽ и без +5\u00A0дней (срок 14 раб. дн.).';
+          } else {
+            ralMeta.textContent = isFile
+              ? 'Заказной порошок RAL\u00A0K7 (+5 раб. дн., от 1\u00A0500\u00A0₽). Живой предпросмотр фото работает по HTTP/HTTPS.'
+              : 'Заказной порошок RAL\u00A0K7: +5 раб. дн. к базовому сроку, доплата от 1\u00A0500\u00A0₽ на весь объём заказа.';
+            if (window.SGIB_RECOLOR && !isFile) {
+              const cached = window.SGIB_RECOLOR.getCached('v3', m.hex, false);
+              if (cached) {
+                ralExpReqId++;
+                currentExplorerSrc = cached;
+                if (ralStageEl) ralStageEl.classList.remove('is-recoloring');
+                if (ralImgEl) {
+                  ralImgEl.src = cached;
+                  ralImgEl.alt = currentExplorerCap;
+                }
+              } else {
+                const reqId = ++ralExpReqId;
+                if (ralStageEl) ralStageEl.classList.add('is-recoloring');
+                window.SGIB_RECOLOR.render('v3', m.hex, { thumb: false }).then(url => {
+                  if (reqId !== ralExpReqId) return;
+                  if (ralStageEl && ralStageEl.isConnected) ralStageEl.classList.remove('is-recoloring');
+                  if (!url) {
+                    currentExplorerSrc = defaultExplorerSrc;
+                    currentExplorerCap = `Полка В3 · ${m.code} · ${m.name} (образец)`;
+                    if (ralImgEl && ralImgEl.isConnected) {
+                      ralImgEl.src = defaultExplorerSrc;
+                      ralImgEl.alt = currentExplorerCap;
+                    }
+                    if (ralBadgeEl && ralBadgeEl.isConnected) ralBadgeEl.textContent = `${m.code} · ${m.name} (образец)`;
+                    ralMeta.textContent = 'Заказной порошок RAL\u00A0K7 (+5 раб. дн., от 1\u00A0500\u00A0₽). Показан цветовой образец.';
+                    return;
+                  }
+                  currentExplorerSrc = url;
+                  if (ralImgEl && ralImgEl.isConnected) {
+                    ralImgEl.src = url;
+                    ralImgEl.alt = currentExplorerCap;
+                  }
+                });
+              }
+            } else {
+              ralExpReqId++;
+              currentExplorerSrc = defaultExplorerSrc;
+              currentExplorerCap = `Полка В3 · ${m.code} · ${m.name} (живой предпросмотр фото работает по HTTP/HTTPS)`;
+              if (ralStageEl) ralStageEl.classList.remove('is-recoloring');
+              if (ralImgEl) {
+                ralImgEl.src = defaultExplorerSrc;
+                ralImgEl.alt = currentExplorerCap;
+              }
+              if (ralBadgeEl) ralBadgeEl.textContent = `${m.code} · ${m.name} (фото по HTTP/HTTPS)`;
+            }
           }
         } else {
+          ralExpReqId++;
+          currentExplorerSrc = defaultExplorerSrc;
+          currentExplorerCap = 'Полка В3 · выберите код RAL Classic K7';
+          if (ralStageEl) ralStageEl.classList.remove('is-recoloring');
+          if (ralImgEl) {
+            ralImgEl.src = defaultExplorerSrc;
+            ralImgEl.alt = 'Полка В3 — образец для примерки RAL K7';
+          }
           ralSw.style.background = 'conic-gradient(from 0deg, #c7372c, #d9a032, #387a52, #2b5a8a, #7b4b8a, #c7372c)';
-          ralTit.textContent = val ? `Код «${val}» — проверим по полному вееру RAL K7` : 'Введите 4 цифры кода RAL Classic K7';
-          ralMeta.textContent = 'Напишите 2–3 подходящих номера менеджеру — проверим наличие порошка у поставщиков цеха.';
+          const hasDigits = extractRalCodes(val).length > 0;
+          ralTit.textContent = hasDigits
+            ? `Код «${val}» не найден в веере RAL\u00A0Classic\u00A0K7`
+            : (val ? `Код «${val}» — введите 4 цифры RAL\u00A0K7` : 'Введите 4 цифры кода RAL\u00A0Classic\u00A0K7');
+          ralMeta.textContent = 'Выберите оттенок из веера 216 цветов ниже или введите 4-значный номер (например, 7016 или 6016).';
+          if (ralBadgeEl) ralBadgeEl.textContent = 'Выберите код RAL\u00A0K7';
           if (ralCalcLink) ralCalcLink.setAttribute('href', '#/polki-v-nishu');
         }
+        if (pokrFanApi && syncFanGroup) pokrFanApi.refresh({ syncGroup: true });
       };
+
+      if (ralFanBtn && ralFanPanel && window.SGIB_RECOLOR && ralInp) {
+        pokrFanApi = window.SGIB_RECOLOR.mountRalFan(ralFanBtn, ralFanPanel, () => ralInp.value, pickedCode => {
+          ralInp.value = pickedCode;
+          syncRalExplorer(false);
+        });
+      }
+
       if (ralInp) {
-        ralInp.addEventListener('input', syncRalExplorer);
+        ralInp.addEventListener('input', () => syncRalExplorer(true));
+        ralInp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            syncRalExplorer(true);
+          }
+        });
+        if (ralApplyBtn) {
+          ralApplyBtn.addEventListener('click', () => syncRalExplorer(true));
+        }
         document.querySelectorAll('[data-ral-sample]').forEach(ch => {
           ch.addEventListener('click', () => {
             ralInp.value = ch.dataset.ralSample;
-            syncRalExplorer();
+            syncRalExplorer(true);
           });
         });
-        syncRalExplorer();
+        syncRalExplorer(false);
       }
 
       syncSlider();
@@ -3923,8 +4400,38 @@
         }
 
         const submittedName = nameEl.value.trim();
+        const submittedContact = contactEl.value.trim();
         const wantSamples = type === 'b2b' && f.elements.needSamples && f.elements.needSamples.checked;
         f.reset();
+        f.hidden = true;
+
+        const parent = f.parentNode;
+        const oldCard = parent && parent.querySelector('.lead-confirm-card');
+        if (oldCard) oldCard.remove();
+
+        const card = document.createElement('div');
+        card.className = 'lead-confirm-card';
+        card.setAttribute('role', 'status');
+        card.innerHTML = `
+          <span class="lead-confirm-card__badge">Заявка принята</span>
+          <h4 class="h3">Спасибо, ${esc(submittedName)}!</h4>
+          <p class="lead-confirm-card__text">
+            ${type === 'b2b'
+              ? `Заявка в программу дизайнеров SGIB получена. Свяжемся с вами по контакту <strong>${esc(submittedContact)}</strong> в течение 1 рабочего дня${wantSamples ? ' и согласуем отправку комплекта образцов SGIB' : ''}.`
+              : `Ваш запрос передан инженеру SGIB. Свяжемся с вами по контакту <strong>${esc(submittedContact)}</strong> в рабочее время (Пн–Пт 10:00–19:00).`}
+          </p>
+          <button type="button" class="btn btn--outline btn--sm" data-lead-reset>Отправить ещё одну заявку</button>
+        `;
+        if (parent) parent.insertBefore(card, f.nextSibling);
+        const resetBtn = card.querySelector('[data-lead-reset]');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            card.remove();
+            f.hidden = false;
+            if (f.elements.name) f.elements.name.focus();
+          });
+        }
+
         showToast(type === 'b2b'
           ? `Заявка дизайнера (${submittedName}) принята${wantSamples ? ' — согласуем отправку образцов' : ''}!`
           : `Спасибо, ${submittedName}! Заявка принята — менеджер SGIB свяжется с вами в рабочее время.`);
@@ -3933,10 +4440,15 @@
   }
 
   function route() {
-    // Always close overlays on route change / Back button
+    // Always close overlays & stale toasts on route change / Back button
     closeLightbox();
+    const lbModal = document.getElementById('lightboxModal');
+    if (lbModal && !state.lightboxOpen) lbModal.innerHTML = '';
     closeCart();
     closeMobileNav();
+    clearTimeout(showToast._t);
+    const toastEl = document.getElementById('toast');
+    if (toastEl) toastEl.classList.remove('is-show');
 
     const raw = (window.location.hash || '#/').replace(/^#/, '');
     const [rawPath, rawQuery] = raw.split('?');
@@ -3997,7 +4509,7 @@
           initialRal: queryParams.get('ral')
         });
       }
-    } else if (parts[0] === 'designers') {
+    } else if (parts[0] === 'designers' || parts[0] === 'for-designers') {
       activeNav = 'designers';
       setPageMeta(
         'Дизайнерам и архитекторам — бонус 10–15% и 3D-модели SGIB',
@@ -4011,7 +4523,7 @@
         '7 стандартных цветов порошкового муара, 216 оттенков RAL K7, ручное сатинирование, матование и нитрид титана.'
       );
       app.innerHTML = viewPokrytiya();
-    } else if (parts[0] === 'dostavka') {
+    } else if (parts[0] === 'dostavka' || parts[0] === 'delivery') {
       activeNav = 'dostavka';
       setPageMeta(
         'Доставка, оплата, гарантия 12 месяцев и возврат — SGIB',
@@ -4049,6 +4561,13 @@
       const anchor = document.getElementById('v3CalcMount') || document.getElementById('calc-v3-anchor');
       if (anchor) anchor.scrollIntoView({ behavior: 'instant', block: 'start' });
       else window.scrollTo({ top: 0, behavior: 'instant' });
+    } else if (parts[0] === 'pokrytiya' && queryParams.get('section') === 'ral') {
+      const ralAnchor = document.getElementById('pokrytiya-ral');
+      if (ralAnchor) {
+        requestAnimationFrame(() => ralAnchor.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      } else {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
     } else {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
@@ -4059,7 +4578,7 @@
     state.hasRoutedOnce = true;
   }
 
-  window.SGIB_APP = { addToCart, openCart, closeCart, toast: showToast, copyText, normalizeCustomRalKey };
+  window.SGIB_APP = { addToCart, openCart, closeCart, openLightbox, toast: showToast, copyText, normalizeCustomRalKey };
 
   document.addEventListener('DOMContentLoaded', () => {
     renderHeaderFooter();
