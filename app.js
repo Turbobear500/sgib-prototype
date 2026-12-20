@@ -951,7 +951,7 @@
             <option value="cdek" ${d.delivery === 'cdek' ? 'selected' : ''}>СДЭК по РФ</option>
             <option value="pek" ${d.delivery === 'pek' ? 'selected' : ''}>ПЭК в обрешётке (мебель)</option>
             <option value="yandex" ${d.delivery === 'yandex' ? 'selected' : ''}>Яндекс Доставка (СПб)</option>
-            <option value="pickup" ${d.delivery === 'pickup' ? 'selected' : ''}>Самовывоз (д. Пески)</option>
+            <option value="pickup" ${d.delivery === 'pickup' ? 'selected' : ''}>Самовывоз (промзона Пески)</option>
           </select>
         </label>
         <label class="field">
@@ -1034,7 +1034,7 @@
         cdek: 'СДЭК по РФ',
         pek: 'ПЭК в обрешётке',
         yandex: 'Яндекс Доставка по СПб',
-        pickup: 'Самовывоз (д. Пески)'
+        pickup: 'Самовывоз (промзона Пески, 09:00–16:00)'
       };
       const deliveryLabel = delLabels[state.cartDraft.delivery] || state.cartDraft.delivery;
       const isDesigner = state.cartDraft.isDesigner;
@@ -1201,7 +1201,7 @@
         <div class="wrap">
           <div class="proof-grid">
             <div class="proof-cell">
-              <div class="proof-cell__title">Цех в д. Пески (ЛО)</div>
+              <div class="proof-cell__title">Цех в промзоне Пески (ЛО)</div>
               <p class="proof-cell__desc">Цельная гибка, сварка и ручная шлифовка на собственном производстве.</p>
             </div>
             <div class="proof-cell">
@@ -1429,7 +1429,7 @@
             </div>
             <div class="step-col">
               <div class="step-col__num tabular">04</div>
-              <div class="step-col__title">Производство в д. Пески</div>
+              <div class="step-col__title">Производство в Песках</div>
               <p class="step-col__text">14–21 рабочий день (или срочный слот за 7 раб. дн. +30%) с контролем геометрии.</p>
             </div>
             <div class="step-col">
@@ -1452,6 +1452,7 @@
               </p>
               <div style="margin-top:24px; padding-top:20px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:10px; font-size:14px; color:var(--ink-2);">
                 <div><strong>Адрес производства и самовывоза:</strong> ${esc(DATA.brand.address)}</div>
+                <div><strong>Услуги дизайнера и проектирование:</strong> ${esc(DATA.brand.designServiceText)}</div>
                 <div><strong>Спецпроекты и стеновые панели:</strong> изготавливаем индивидуальные изделия по чертежам и стеновые панели из заводской сатинированной нержавеющей стали.</div>
               </div>
               <div style="margin-top:24px; display:flex; gap:12px; flex-wrap:wrap;">
@@ -1617,6 +1618,9 @@
             </div>
           </div>
           <div id="v3CalcMount"></div>
+          <div class="design-service-box">
+            <strong>Проектирование и сопровождение дизайнера:</strong> ${esc(DATA.brand.designServiceText)}
+          </div>
         </div>
       </section>
 
@@ -2881,6 +2885,10 @@
                   Производим нестандартные стеллажи, консоли (включая серию с AV INTERIORS) и плоские стеновые панели из заводской сатинированной нержавеющей стали.
                 </div>
                 <div style="padding:16px; background:#fff; border:1px solid var(--line);">
+                  <strong style="color:var(--ink); display:block; margin-bottom:4px;">Услуги дизайнера и проектирование под ваш объект</strong>
+                  ${esc(DATA.brand.designServiceText)}
+                </div>
+                <div style="padding:16px; background:#fff; border:1px solid var(--line);">
                   <strong style="color:var(--ink); display:block; margin-bottom:4px;">Подтверждение статуса за 1 рабочий день</strong>
                   Достаточно ссылки на портфолио или документа о профессиональной деятельности. Оплата по безналичному счёту на ИП Бельчевскую М.Ю.
                 </div>
@@ -3440,7 +3448,7 @@
                 <tr>
                   <td data-label="Категория"><strong>Самовывоз с производства</strong></td>
                   <td data-label="Способ доставки">${esc(DATA.brand.addressShort)}</td>
-                  <td data-label="Условия">Бесплатно по предварительному согласованию времени</td>
+                  <td data-label="Условия">Бесплатно · ${esc(DATA.brand.workHoursPickup)} · <a href="${DATA.brand.yandexMapUrl}" target="_blank" rel="noopener noreferrer" style="font-weight:700; text-decoration:underline;">Яндекс Навигатор ↗</a></td>
                 </tr>
               </tbody>
             </table>
@@ -3528,25 +3536,33 @@
                 <a href="${DATA.brand.phoneHref}" style="font-size:24px; font-weight:700; line-height:1.2;" class="tabular">${esc(DATA.brand.phoneDisplay)}</a>
                 <a href="mailto:${DATA.brand.email}" style="font-size:15px; text-decoration:underline; width:fit-content;">${esc(DATA.brand.email)}</a>
               </div>
-              <div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
                 <a href="${waLink('Здравствуйте! Подскажите по заказу SGIB.')}" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm">${ICONS.wa} Написать в WhatsApp</a>
+                <a href="${DATA.brand.yandexMapUrl}" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">Яндекс Навигатор ${ICONS.ext}</a>
               </div>
               <div class="contact-card__divider">
-                <div style="font-size:15px; font-weight:700;">${esc(DATA.brand.address)}</div>
-                <div style="font-size:13px; color:var(--ink-2); margin-top:4px;">${esc(DATA.brand.workHours)}</div>
+                <div style="font-size:14.5px; font-weight:700; line-height:1.4;">${esc(DATA.brand.address)}</div>
+                <div class="contact-hours tabular">
+                  <div><strong>Офис (удалённый):</strong> ${esc(DATA.brand.workHoursOffice)}</div>
+                  <div><strong>Производство (цех):</strong> ${esc(DATA.brand.workHoursShop)}</div>
+                  <div><strong>Самовывоз:</strong> ${esc(DATA.brand.workHoursPickup)}</div>
+                </div>
               </div>
-              <div class="review-note">По решению владельца ссылки на VK и Telegram вынесены только в подвал; на первом плане — WhatsApp, телефон и почта.</div>
+              <div class="review-note">Согласовано с Марией: на сайте только рабочие контакты +7 950 004-46-51 и info@sgib.ru, новый адрес цеха и обновлённый график работы офиса, цеха и самовывоза.</div>
             </div>
 
             <div class="contact-card">
               <div class="contact-card__eyebrow">Юридические реквизиты продавца</div>
               <div class="spec-rows tabular" style="border-bottom:none; padding-bottom:0;">
                 <div class="spec-row"><span>Продавец</span><span>${esc(DATA.brand.legalName)}</span></div>
+                <div class="spec-row"><span>Регистрация</span><span>${esc(DATA.brand.legalCity)}</span></div>
                 <div class="spec-row"><span>ИНН</span><span>${esc(DATA.brand.inn)}</span></div>
                 <div class="spec-row"><span>ОГРНИП</span><span>${esc(DATA.brand.ogrnip)}</span></div>
-                <div class="spec-row"><span>Банковские реквизиты</span><span style="font-weight:400; color:var(--ink-2);">Направляются в счёте на оплату</span></div>
+                <div class="spec-row"><span>Банк</span><span>${esc(DATA.brand.bankName)}</span></div>
+                <div class="spec-row"><span>Р/с</span><span>${esc(DATA.brand.bankAccount)}</span></div>
+                <div class="spec-row"><span>БИК</span><span>${esc(DATA.brand.bankBik)}</span></div>
+                <div class="spec-row"><span>К/с</span><span>${esc(DATA.brand.bankCorr)}</span></div>
               </div>
-              <div class="review-note">Подставим расчётный счёт, БИК и корр. счёт нового ИП после получения от Марии.</div>
               <div class="contact-card__foot">
                 <button type="button" class="btn btn--outline btn--sm" id="copyReqBtn">Скопировать реквизиты</button>
               </div>
@@ -3556,10 +3572,10 @@
           <div class="map-frame map-frame--wide">
             <div style="padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:#fff; border-bottom:1px solid var(--line);">
               <div>
-                <div style="font-size:14px; font-weight:700;">Карта проезда — цех SGIB (д. Пески)</div>
+                <div style="font-size:14px; font-weight:700;">Карта проезда — цех SGIB (промзона Пески)</div>
                 <div style="font-size:12px; color:var(--ink-muted);">${esc(DATA.brand.addressMapNote)}</div>
               </div>
-              <a href="${DATA.brand.yandexMapUrl}" target="_blank" rel="noopener noreferrer" class="link-arrow">Построить маршрут ${ICONS.ext}</a>
+              <a href="${DATA.brand.yandexMapUrl}" target="_blank" rel="noopener noreferrer" class="link-arrow">Открыть в Яндекс Навигаторе ${ICONS.ext}</a>
             </div>
             <div class="map-frame__embed">
               <iframe
@@ -3571,7 +3587,7 @@
               </iframe>
             </div>
             <div style="padding:16px 20px; background:var(--bg-sheet); border-top:1px solid var(--line); font-size:13px; color:var(--ink-2); display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
-              <span>Координаты для навигатора: <strong class="tabular">${esc(DATA.brand.coordsLabel)}</strong> · въезд по предварительному звонку менеджеру.</span>
+              <span>Координаты для навигатора: <strong class="tabular">${esc(DATA.brand.coordsLabel)}</strong> · самовывоз строго с 09:00 до 16:00 по согласованию с менеджером.</span>
               <a href="${DATA.brand.phoneHref}" class="btn btn--sm btn--primary tabular">Позвонить перед выездом</a>
             </div>
           </div>
@@ -3590,9 +3606,10 @@
           <h1 class="h1" style="margin-bottom:20px;">Публичная оферта</h1>
           <div class="review-note" style="margin-bottom:20px;">Структура оферты приведена к новому ИП Бельчевская М.Ю. и 12-месячной гарантии. После проверки юристом подставляется утверждённый текст.</div>
           <div class="prose">
-            <p><strong>Продавец:</strong> ${esc(DATA.brand.legalName)}, ИНН ${esc(DATA.brand.inn)}, ОГРНИП ${esc(DATA.brand.ogrnip)}. Адрес производства: ${esc(DATA.brand.address)}. Контакты: ${esc(DATA.brand.phoneDisplay)}, ${esc(DATA.brand.email)}.</p>
+            <p><strong>Продавец:</strong> ${esc(DATA.brand.legalName)} (${esc(DATA.brand.legalCity)}), ИНН ${esc(DATA.brand.inn)}, ОГРНИП ${esc(DATA.brand.ogrnip)}, р/с ${esc(DATA.brand.bankAccount)} в ${esc(DATA.brand.bankName)}, БИК ${esc(DATA.brand.bankBik)}, к/с ${esc(DATA.brand.bankCorr)}. Адрес производства: ${esc(DATA.brand.address)}. Контакты: ${esc(DATA.brand.phoneDisplay)}, ${esc(DATA.brand.email)}.</p>
             <h2>1. Предмет договора</h2>
             <p>Продавец обязуется изготовить и передать в собственность Покупателю металлические полки и мебель SGIB по согласованной спецификации, а Покупатель обязуется оплатить и принять товар на условиях настоящей оферты.</p>
+            <p>${esc(DATA.brand.designServiceText)}</p>
             <h2>2. Порядок оформления и оплаты заказа</h2>
             <p>Оформление заявки на сайте не является списанием средств. После проверки размеров, конструктива и наличия выбранного порошка RAL\u00A0K7 менеджер направляет Покупателю подтверждённую спецификацию и ссылку на оплату (СБП / карта) или счёт на безналичный расчёт. Оплата означает акцепт настоящей оферты.</p>
             <h2>3. Сроки изготовления и доставка</h2>
@@ -3619,7 +3636,7 @@
           <h1 class="h1" style="margin-bottom:20px;">Политика обработки персональных данных</h1>
           <div class="review-note" style="margin-bottom:20px;">Документ подготовлен в соответствии со ст. 18.1 152-ФЗ на реквизиты нового ИП Бельчевская М.Ю. (подлежит финальной сверке с юристом и уведомлению РКН).</div>
           <div class="prose">
-            <p><strong>Оператор персональных данных:</strong> ${esc(DATA.brand.legalName)} (ИНН ${esc(DATA.brand.inn)}, ОГРНИП ${esc(DATA.brand.ogrnip)}). Обращения по вопросам ПДн: <a href="mailto:${DATA.brand.email}" style="text-decoration:underline;">${esc(DATA.brand.email)}</a>.</p>
+            <p><strong>Оператор персональных данных:</strong> ${esc(DATA.brand.legalName)} (${esc(DATA.brand.legalCity)}, ИНН ${esc(DATA.brand.inn)}, ОГРНИП ${esc(DATA.brand.ogrnip)}). Обращения по вопросам ПДн: <a href="mailto:${DATA.brand.email}" style="text-decoration:underline;">${esc(DATA.brand.email)}</a>.</p>
             <h2>1. Состав обрабатываемых данных</h2>
             <p>Имя, номер телефона, адрес электронной почты, имя пользователя в мессенджере, город и адрес доставки, ссылка на портфолио (для программы дизайнеров), а также технические данные посещения сайта.</p>
             <h2>2. Цели обработки</h2>
@@ -3789,8 +3806,8 @@
         </div>
         <div class="footer-bottom">
           <div>
-            <strong>${esc(DATA.brand.legalName)}</strong> · ИНН ${esc(DATA.brand.inn)} · ОГРНИП ${esc(DATA.brand.ogrnip)}<br>
-            Производство: ${esc(DATA.brand.address)}
+            <strong>${esc(DATA.brand.legalName)}</strong> (${esc(DATA.brand.legalCity)}) · ИНН ${esc(DATA.brand.inn)} · ОГРНИП ${esc(DATA.brand.ogrnip)}<br>
+            Производство: ${esc(DATA.brand.addressShort)} · Офис: ${esc(DATA.brand.workHoursOffice)} · Самовывоз: Пн–Пт 09:00–16:00
           </div>
           <div>
             <a href="#/public_oferta" style="text-decoration:underline; margin-right:16px;">Публичная оферта</a>
@@ -4348,11 +4365,20 @@
       });
     }
 
-    // Copy requisites with clipboard fallback
+    // Copy requisites with clipboard fallback (only public legal/bank/work details, no personal home address/phone/email)
     const copyReq = document.getElementById('copyReqBtn');
     if (copyReq) {
       copyReq.addEventListener('click', () => {
-        const txt = `${DATA.brand.legalName}\nИНН ${DATA.brand.inn}\nОГРНИП ${DATA.brand.ogrnip}\nАдрес: ${DATA.brand.address}`;
+        const txt = [
+          `${DATA.brand.legalName} (${DATA.brand.legalCity})`,
+          `ИНН ${DATA.brand.inn} · ОГРНИП ${DATA.brand.ogrnip}`,
+          `Банк: ${DATA.brand.bankName} (${DATA.brand.bankBranch})`,
+          `Р/с: ${DATA.brand.bankAccount}`,
+          `БИК: ${DATA.brand.bankBik}`,
+          `К/с: ${DATA.brand.bankCorr}`,
+          `Контакты: ${DATA.brand.phoneDisplay}, ${DATA.brand.email}`,
+          `Производство и самовывоз: ${DATA.brand.addressShort}`
+        ].join('\n');
         copyText(txt, 'Реквизиты ИП Бельчевской М.Ю. скопированы');
       });
     }
@@ -4418,7 +4444,7 @@
           <p class="lead-confirm-card__text">
             ${type === 'b2b'
               ? `Заявка в программу дизайнеров SGIB получена. Свяжемся с вами по контакту <strong>${esc(submittedContact)}</strong> в течение 1 рабочего дня${wantSamples ? ' и согласуем отправку комплекта образцов SGIB' : ''}.`
-              : `Ваш запрос передан инженеру SGIB. Свяжемся с вами по контакту <strong>${esc(submittedContact)}</strong> в рабочее время (Пн–Пт 10:00–19:00).`}
+              : `Ваш запрос передан инженеру SGIB. Свяжемся с вами по контакту <strong>${esc(submittedContact)}</strong> в рабочее время офиса (${esc(DATA.brand.workHoursOffice)}).`}
           </p>
           <button type="button" class="btn btn--outline btn--sm" data-lead-reset>Отправить ещё одну заявку</button>
         `;
@@ -4533,8 +4559,8 @@
     } else if (parts[0] === 'contact') {
       activeNav = 'contact';
       setPageMeta(
-        'Контакты и реквизиты производства SGIB (д. Пески, ЛО)',
-        'Телефон, WhatsApp, почта info@sgib.ru, адрес производства и самовывоза в д. Пески, юридические реквизиты ИП Бельчевской М.Ю.'
+        'Контакты и реквизиты производства SGIB (промзона Пески, ЛО)',
+        'Телефон +7 950 004-46-51, WhatsApp, почта info@sgib.ru, адрес производства напротив ул. Магистральная, д. 47, график работы и реквизиты ИП Бельчевской М.Ю.'
       );
       app.innerHTML = viewContact();
     } else if (parts[0] === 'public_oferta') {

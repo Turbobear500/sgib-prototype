@@ -3169,6 +3169,36 @@ h1, h2, h3, h4 {
   border-top: 1px solid var(--line);
   padding-top: 14px;
   margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.contact-hours {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+
+.contact-hours strong {
+  color: var(--ink);
+}
+
+.design-service-box {
+  margin-top: 18px;
+  padding: 14px 18px;
+  background: var(--bg-sheet);
+  border-left: 3px solid var(--ink);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.design-service-box strong {
+  color: var(--ink);
 }
 
 .contact-card__foot {
