@@ -788,18 +788,24 @@
     if (opts.initialRal) {
       const rawInit = String(opts.initialRal).trim();
       const normId = rawInit.toLowerCase();
-      const stdMatch = (window.SGIB_DATA && window.SGIB_DATA.ralColors || []).find(
-        r => r.id !== 'custom' && r.id.toLowerCase() === normId
-      );
-      const freeHit = stdMatch ? { ralId: stdMatch.id } : findFreeBaseRal(rawInit);
-      if (freeHit) {
-        state.finish = 'powder';
-        state.ralId = freeHit.ralId;
-      } else {
-        const m = lookupRalK7(rawInit);
+      if (normId === 'custom') {
         state.finish = 'ral_custom';
-        state.customRal = m ? m.code : rawInit;
+        state.customRal = '';
         state.urgent = false;
+      } else {
+        const stdMatch = (window.SGIB_DATA && window.SGIB_DATA.ralColors || []).find(
+          r => r.id !== 'custom' && r.id.toLowerCase() === normId
+        );
+        const freeHit = stdMatch ? { ralId: stdMatch.id } : findFreeBaseRal(rawInit);
+        if (freeHit) {
+          state.finish = 'powder';
+          state.ralId = freeHit.ralId;
+        } else {
+          const m = lookupRalK7(rawInit);
+          state.finish = 'ral_custom';
+          state.customRal = m ? m.code : rawInit;
+          state.urgent = false;
+        }
       }
     }
 
@@ -862,11 +868,8 @@
     let currentStageCaption = '';
     let lastRenderedStageMode = '';
 
-    // Mobile sticky bar visibility controlled strictly via IntersectionObserver (P1 #13)
-    // Shown ONLY when inside calculator AND #calcAddCart has scrolled OFF THE TOP past the sticky header
-    let isCalcInView = false;
-    let isCtaInView = true;
-    let isCtaAboveViewport = false;
+    // Mobile sticky bar visibility computed live from viewport geometry (handles instant/fast scroll past #calcAddCart)
+    // Shown ONLY on mobile (<= 900px) while inside calculator AND #calcAddCart has scrolled off the top past the 68px sticky header
     let latestRes = compute(state);
 
     function syncMobileStickyBar(res) {
@@ -915,11 +918,26 @@
         }
       }
 
-      const shouldShow = isCalcInView && !isCtaInView && isCtaAboveViewport;
+      const calcRect = calcRoot.getBoundingClientRect();
+      const ctaRect = addCartBtn.getBoundingClientRect();
+      const shouldShow = window.innerWidth <= 900
+        && calcRect.bottom > 120
+        && ctaRect.height > 0
+        && ctaRect.bottom < 72;
+
       sticky.classList.toggle('is-active', shouldShow);
       document.body.classList.toggle('has-sticky-bar', shouldShow);
       document.body.classList.toggle('has-sticky-bar--calc', shouldShow);
     }
+
+    let stickyRaf = 0;
+    const scheduleStickySync = () => {
+      if (stickyRaf) return;
+      stickyRaf = requestAnimationFrame(() => {
+        stickyRaf = 0;
+        syncMobileStickyBar();
+      });
+    };
 
     let rootObserver = null;
     let ctaObserver = null;
@@ -931,27 +949,26 @@
     };
 
     if (typeof IntersectionObserver === 'function') {
-      rootObserver = new IntersectionObserver(entries => {
-        if (!entries.length) return;
-        isCalcInView = entries[0].isIntersecting;
-        syncMobileStickyBar();
-      }, { threshold: 0.02 });
+      rootObserver = new IntersectionObserver(() => {
+        scheduleStickySync();
+      }, { threshold: [0, 0.02] });
       rootObserver.observe(calcRoot);
 
-      ctaObserver = new IntersectionObserver(entries => {
-        if (!entries.length) return;
-        const entry = entries[0];
-        isCtaInView = entry.isIntersecting;
-        isCtaAboveViewport = !entry.isIntersecting && entry.boundingClientRect.top < 72;
-        syncMobileStickyBar();
-      }, { rootMargin: '-68px 0px 0px 0px', threshold: 0.05 });
+      ctaObserver = new IntersectionObserver(() => {
+        scheduleStickySync();
+      }, { rootMargin: '-68px 0px 0px 0px', threshold: [0, 0.05] });
       ctaObserver.observe(addCartBtn);
     }
+    window.addEventListener('scroll', scheduleStickySync, { passive: true });
+    window.addEventListener('resize', scheduleStickySync, { passive: true });
     window.addEventListener('hashchange', onHashCleanup);
 
     activeMountCleanup = () => {
+      if (stickyRaf) { cancelAnimationFrame(stickyRaf); stickyRaf = 0; }
       if (rootObserver) { rootObserver.disconnect(); rootObserver = null; }
       if (ctaObserver) { ctaObserver.disconnect(); ctaObserver = null; }
+      window.removeEventListener('scroll', scheduleStickySync);
+      window.removeEventListener('resize', scheduleStickySync);
       window.removeEventListener('hashchange', onHashCleanup);
       const sticky = document.getElementById('mobileStickyBar');
       if (sticky && sticky.classList.contains('mobile-sticky-bar--calc')) {
@@ -1134,6 +1151,9 @@
             imgEl.src = fullUrl;
             imgEl.alt = `Полка В3 — ${res.stageCaption}`;
           }
+        }).catch(() => {
+          if (reqId !== stageRecolorReqId) return;
+          if (stageEl && stageEl.isConnected) stageEl.classList.remove('is-recoloring');
         });
       } else {
         stageRecolorReqId++;
@@ -1221,7 +1241,7 @@
             if (uReq !== upsellRecolorReqId || !thumbUrl) return;
             const img = upsellStrip.querySelector(`[data-upsell-img="${prod.id}"]`);
             if (img && img.isConnected) img.src = thumbUrl;
-          });
+          }).catch(() => {});
         });
       }
 
@@ -1232,21 +1252,28 @@
           if (!prod) return;
 
           const ralNormKey = isCustomRal ? normalizeRalKey(state.customRal) : '';
-          const uKey = isCustomRal ? `custom_${ralNormKey}` : state.ralId;
-          const uOpts = [`Цвет: ${upsellColorLabel}`, `Габариты: ${prod.dims}`];
-          if (isCustomRal) {
-            uOpts.push('Индивидуальный порошок RAL K7: от +1\u00A0500\u00A0₽ на заказ (одна закупка на один код RAL)');
-          }
+          const uColorKey = isCustomRal ? `custom_${ralNormKey}` : state.ralId;
+          const extraKey = (prod.extraOptions || []).map(g => `${g.id}0`).join('-');
+          const unifiedKey = `${prod.id}-0-0-${extraKey}-${uColorKey}-false`;
+          const uOpts = [`Габариты: ${prod.dims}`];
+          (prod.extraOptions || []).forEach(g => {
+            const v = g.values && g.values[0];
+            if (v) uOpts.push(`${g.label.split(' (')[0]}: ${v.label}`);
+          });
+          uOpts.push(isCustomRal
+            ? `Цвет: Свой RAL\u00A0K7 (${state.customRal.trim()}) · +5 раб. дн., порошок от +1\u00A0500\u00A0₽`
+            : `Цвет: ${res.ralObj.code} · ${res.ralObj.name}`);
 
           const pushItem = imgUrl => {
             window.SGIB_APP.addToCart({
-              key: `${prod.id}-${uKey}`,
+              key: unifiedKey,
               sku: prod.sku,
               name: prod.shortTitle,
               price: prod.price,
               isEstimateOnly: isCustomRal,
               orderExtra: isCustomRal ? 1500 : 0,
               customRalKey: ralNormKey,
+              mirror: false,
               qty: 1,
               img: imgUrl,
               options: uOpts
@@ -1260,6 +1287,8 @@
             } else {
               window.SGIB_RECOLOR.render(prod.id, hexForRecolor, { thumb: true }).then(thumbUrl => {
                 pushItem(thumbUrl || prod.gallery[0].src);
+              }).catch(() => {
+                pushItem(prod.gallery[0].src);
               });
             }
           } else {

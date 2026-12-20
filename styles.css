@@ -78,6 +78,10 @@ body.no-scroll {
   overflow: hidden;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 img, video, svg {
   display: block;
   max-width: 100%;
@@ -3112,7 +3116,13 @@ h1, h2, h3, h4 {
   border: 1px solid var(--line);
 }
 
-/* Persistent Lead Form Confirmation Card */
+/* Quick Lead & B2B Forms + Persistent Confirmation Card */
+.quick-lead-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .lead-confirm-card {
   display: flex;
   flex-direction: column;
@@ -3555,7 +3565,7 @@ h1, h2, h3, h4 {
     padding-bottom: 108px;
   }
   body.has-sticky-bar--calc .toast {
-    bottom: 84px;
+    bottom: 100px;
   }
 }
 
@@ -3631,8 +3641,9 @@ h1, h2, h3, h4 {
   body.has-sticky-bar--pdp .site-footer {
     padding-bottom: 108px;
   }
+  body.has-sticky-bar .toast,
   body.has-sticky-bar--pdp .toast {
-    bottom: 84px;
+    bottom: 100px;
   }
   .pdp-stage {
     max-width: 420px;
