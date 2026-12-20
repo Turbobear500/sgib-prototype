@@ -1747,19 +1747,30 @@
 
     function getStudioImageForCurrentState() {
       const finish = p.finishes ? p.finishes[pdpState.finishIdx] : null;
+      const sizeOpt = p.sizeOptions ? p.sizeOptions[pdpState.sizeIdx] : null;
       const usesRal = finish ? finish.usesRal : true;
+      const sizePrefix = (sizeOpt && sizeOpt.shortLabel && p.sizeOptions.some(s => s.colorImages)) ? `${sizeOpt.shortLabel} · ` : '';
       if (!usesRal && finish && finish.img) {
-        return { src: finish.img, caption: finish.label };
+        return { src: finish.img, caption: `${sizePrefix}${finish.label}` };
       }
-      if (p.colorImages) {
-        if (pdpState.ralId !== 'custom' && p.colorImages[pdpState.ralId]) {
+      const activeColorImages = (sizeOpt && sizeOpt.colorImages) || p.colorImages;
+      if (activeColorImages) {
+        if (pdpState.ralId !== 'custom' && activeColorImages[pdpState.ralId]) {
           const r = DATA.ralColors.find(x => x.id === pdpState.ralId);
-          return { src: p.colorImages[pdpState.ralId], caption: `${r.code} · ${r.name}` };
+          return { src: activeColorImages[pdpState.ralId], caption: `${sizePrefix}${r.code} · ${r.name}` };
         }
-        const defSrc = p.colorImages[p.defaultColor] || p.gallery[0].src;
-        return { src: defSrc, caption: p.gallery[0].caption };
+        const defSrc = activeColorImages[p.defaultColor] || p.gallery[0].src;
+        const baseCap = sizePrefix ? `${sizePrefix}${p.gallery[0].caption}` : p.gallery[0].caption;
+        return { src: defSrc, caption: baseCap };
       }
       return { src: p.gallery[0].src, caption: p.gallery[0].caption };
+    }
+
+    function isMirroredForCurrentState() {
+      return (p.extraOptions || []).some(g => {
+        const v = g.values[pdpState.extraSelections[g.id] || 0];
+        return Boolean(v && v.mirrorImg);
+      });
     }
 
     const initStudio = getStudioImageForCurrentState();
@@ -1800,7 +1811,7 @@
             <div class="pdp-sku tabular">
               <span>Арт. ${esc(p.sku)}</span>
               <span>·</span>
-              <span>${esc(p.dimsLabel || 'В × Ш × Г')}: ${esc(p.dims)}</span>
+              <span>${esc(p.dimsLabel || 'В × Ш × Г')}: <span id="pdpDimsVal">${esc((p.sizeOptions && p.sizeOptions[0] && p.sizeOptions[0].dims) || p.dims)}</span></span>
               ${p.badge ? `<span style="color:var(--accent); font-weight:700;">· ${esc(p.badge)}</span>` : ''}
             </div>
             <h1 class="pdp-title">${esc(p.seoTitle)}</h1>
@@ -1880,6 +1891,7 @@
 
       swapImgSmooth(mainImgEl, pdpState.activeGallerySrc, `${p.seoTitle} — ${pdpState.activeCaption}`);
       mainImgEl.classList.toggle('is-contain', Boolean(pdpState.activeContain));
+      mainImgEl.classList.toggle('is-mirrored', Boolean(pdpState.showingStudioSlot && isMirroredForCurrentState()));
       badgeEl.textContent = pdpState.activeCaption;
 
       // Corner PiP inset ONLY when Custom RAL K7 OR non-rendered SKU (polka-7)
@@ -2210,6 +2222,18 @@
 
       dynEl.querySelectorAll('[data-pdp-size]').forEach(b => b.addEventListener('click', () => {
         pdpState.sizeIdx = Number(b.dataset.pdpSize);
+        const curSz = p.sizeOptions && p.sizeOptions[pdpState.sizeIdx];
+        const dimsEl = mount.querySelector('#pdpDimsVal');
+        if (dimsEl && curSz && curSz.dims) dimsEl.textContent = curSz.dims;
+        if (p.sizeOptions && p.sizeOptions.some(s => s.colorImages)) {
+          const stCur = getStudioImageForCurrentState();
+          pdpState.activeGallerySrc = stCur.src;
+          pdpState.activeCaption = stCur.caption;
+          pdpState.activeContain = false;
+          pdpState.showingStudioSlot = true;
+          updateStageVisuals();
+          renderThumbs();
+        }
         renderDynamicControls(`[data-pdp-size="${pdpState.sizeIdx}"]`);
       }));
 
@@ -2217,6 +2241,13 @@
         const rawAttr = b.dataset.pdpExtra;
         const [gid, idx] = rawAttr.split(':');
         pdpState.extraSelections[gid] = Number(idx);
+        if ((p.extraOptions || []).some(g => g.values.some(v => v.mirrorImg))) {
+          pdpState.showingStudioSlot = true;
+          const stCur = getStudioImageForCurrentState();
+          pdpState.activeGallerySrc = stCur.src;
+          pdpState.activeCaption = stCur.caption;
+          updateStageVisuals();
+        }
         renderDynamicControls(`[data-pdp-extra="${rawAttr}"]`);
       }));
 

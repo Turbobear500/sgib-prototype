@@ -139,9 +139,9 @@ window.SGIB_DATA = {
       finishes: [
         { id: 'powder', label: 'Порошковый муар · Г-профиль', price: 9000, days: '14 раб. дн.', usesRal: true, urgentAllowed: true, note: 'Хит · скрытый монтаж под плитку (до 400×200 мм). Вариант «Пластина» в межплиточный шов — от 8\u00A0000\u00A0₽' },
         { id: 'powder_plate', label: 'Порошковый муар · Пластина (в шов)', price: 8000, days: '14 раб. дн.', usesRal: true, urgentAllowed: true, note: 'Вариант 1 · монтаж в межплиточный шов без задней стенки (глубина до 250 мм)' },
-        { id: 'satin', label: 'Ручное сатинирование', price: 14000, days: '17 раб. дн.', usesRal: false, urgentAllowed: false, img: 'assets/img/v3_4.webp', note: 'Сборка гибом без сварки · монтажные перчатки в комплекте' },
-        { id: 'matte', label: 'Матование нержавеющей стали', price: 0, priceOnRequest: true, days: '14 раб. дн.', usesRal: false, urgentAllowed: false, img: 'assets/img/finish_matte.webp', note: 'Равномерная матовая текстура стали · стоимость подтверждается по размерам ниши' },
-        { id: 'titanium', label: 'Нитрид титана (золото)', price: 16000, days: '21 раб. день', usesRal: false, urgentAllowed: false, img: 'assets/img/v3_7.webp', note: 'Ручное сатинирование + вакуумное напыление под золото' }
+        { id: 'satin', label: 'Ручное сатинирование', price: 14000, days: '17 раб. дн.', usesRal: false, urgentAllowed: false, img: 'assets/img/v3_satin.webp', note: 'Сборка гибом без сварки · монтажные перчатки в комплекте' },
+        { id: 'matte', label: 'Матование нержавеющей стали', price: 0, priceOnRequest: true, days: '14 раб. дн.', usesRal: false, urgentAllowed: false, img: 'assets/img/v3_matte.webp', note: 'Равномерная матовая текстура стали · стоимость подтверждается по размерам ниши' },
+        { id: 'titanium', label: 'Нитрид титана (золото)', price: 16000, days: '21 раб. день', usesRal: false, urgentAllowed: false, img: 'assets/img/v3_titanium.webp', note: 'Ручное сатинирование + вакуумное напыление под золото' }
       ],
       colorImages: {
         ral9005: 'assets/img/v3_ral9005.webp',
@@ -156,8 +156,8 @@ window.SGIB_DATA = {
         { src: 'assets/img/v3_ral9005.webp', caption: 'Студия · Чёрный муар RAL 9005', isPrimaryStudio: true },
         { src: 'assets/img/v3_0.webp', caption: 'В душевой нише · «парящий» зазор 3 мм' },
         { src: 'assets/img/v3_1.webp', caption: 'Реализованная душевая колонна из 5 полок В3' },
-        { src: 'assets/img/v3_4.webp', caption: 'Ручное сатинирование AISI 304 (без сварки)', finishId: 'satin' },
-        { src: 'assets/img/v3_7.webp', caption: 'Сатинирование + нитрид титана (золото)', finishId: 'titanium' },
+        { src: 'assets/img/v3_4.webp', caption: 'Живое фото из цеха · Ручное сатинирование AISI 304 (без сварки)' },
+        { src: 'assets/img/v3_7.webp', caption: 'Живое фото из цеха · Сатинирование + нитрид титана (золото)' },
         { src: 'assets/img/schema_v3_g_satin.webp', caption: 'Чертёж Г-образного конструктива (гиб)', contain: true }
       ],
       video: { src: 'assets/video/v3_satin_demo.mp4', poster: 'assets/img/v3_4.webp', caption: 'Живое видео из цеха: 6 полок В3 в ручном сатинировании AISI 304' },
@@ -189,8 +189,23 @@ window.SGIB_DATA = {
       hasMountingHardware: false,
       defaultColor: 'ral3020',
       sizeOptions: [
-        { id: '2sec', label: '2 секции (450 × 400 × 400 мм)', price: 37500 },
-        { id: '3sec', label: '3 секции (450 × 600 × 400 мм)', price: 56000 }
+        { id: '2sec', label: '2 секции (450 × 400 × 400 мм)', shortLabel: '2 секции', dims: '450 × 400 × 400 мм (26 кг)', price: 37500 },
+        {
+          id: '3sec',
+          label: '3 секции (450 × 600 × 400 мм)',
+          shortLabel: '3 секции',
+          dims: '450 × 600 × 400 мм',
+          price: 56000,
+          colorImages: {
+            ral9005: 'assets/img/stolik2_3sec_ral9005.webp',
+            ral7037: 'assets/img/stolik2_3sec_ral7037.webp',
+            ral9003: 'assets/img/stolik2_3sec_ral9003.webp',
+            ral3020: 'assets/img/stolik2_3sec_ral3020.webp',
+            ral1035: 'assets/img/stolik2_3sec_ral1035.webp',
+            ral1036: 'assets/img/stolik2_3sec_ral1036.webp',
+            gold: 'assets/img/stolik2_3sec_gold.webp'
+          }
+        }
       ],
       colorImages: {
         ral9005: 'assets/img/stolik2_ral9005.webp',
@@ -238,8 +253,8 @@ window.SGIB_DATA = {
         { id: 'carbon_open', label: 'Углеродистая сталь · порошок (открытый крепёж)', price: 6500, days: '14 раб. дн.', usesRal: true, urgentAllowed: true, note: 'Для сухих зон · порошковое окрашивание в любой RAL K7' },
         { id: 'carbon_hidden', label: 'Углеродистая сталь · скрытый крепёж (сварка)', price: 0, priceOnRequest: true, days: '14 раб. дн.', usesRal: true, urgentAllowed: false, note: 'Новый сварной короб поверх плитки · высота бортика-стопера настраивается, глубина ≤200 мм (консольный вынос)' },
         { id: 'inox_powder', label: 'Нержавеющая сталь AISI 304 · порошковый муар', price: 9900, days: '14 раб. дн.', usesRal: true, urgentAllowed: true, note: 'Для влажной и душевой зоны · открытый или скрытый крепёж' },
-        { id: 'satin', label: 'Нержавеющая сталь AISI 304 · ручное сатинирование', price: 12000, days: '17 раб. дн.', usesRal: false, urgentAllowed: false, img: 'assets/img/v2_satin_macro.webp', note: 'Сборка гибом без сварки (открытый крепёж) · монтажные перчатки в комплекте' },
-        { id: 'matte', label: 'Нержавеющая сталь AISI 304 · матование', price: 0, priceOnRequest: true, days: '14 раб. дн.', usesRal: false, urgentAllowed: false, img: 'assets/img/finish_matte.webp', note: 'Равномерная матовая текстура · стоимость подтверждается менеджером' }
+        { id: 'satin', label: 'Нержавеющая сталь AISI 304 · ручное сатинирование', price: 12000, days: '17 раб. дн.', usesRal: false, urgentAllowed: false, img: 'assets/img/v2_satin.webp', note: 'Сборка гибом без сварки (открытый крепёж) · монтажные перчатки в комплекте' },
+        { id: 'matte', label: 'Нержавеющая сталь AISI 304 · матование', price: 0, priceOnRequest: true, days: '14 раб. дн.', usesRal: false, urgentAllowed: false, img: 'assets/img/v2_matte.webp', note: 'Равномерная матовая текстура · стоимость подтверждается менеджером' }
       ],
       colorImages: {
         ral9005: 'assets/img/v2_0.webp',
@@ -253,7 +268,7 @@ window.SGIB_DATA = {
       gallery: [
         { src: 'assets/img/v2_0.webp', caption: 'Студия · Полка В2 в чёрном муаре RAL 9005', isPrimaryStudio: true },
         { src: 'assets/img/schema_v2_hidden.webp', caption: 'Аксонометрия узла скрытого крепежа поверх керамогранита', contain: true },
-        { src: 'assets/img/v2_satin_macro.webp', caption: 'Ручное сатинирование AISI 304 (макро)', finishId: 'satin' },
+        { src: 'assets/img/v2_satin_macro.webp', caption: 'Живое фото из цеха · Ручное сатинирование AISI 304 (макро)' },
         { src: 'assets/img/v2_1.webp', caption: 'В интерьере ванной комнаты' },
         { src: 'assets/img/v2_interior_2.webp', caption: 'Парная установка в душевой зоне' }
       ],
@@ -284,10 +299,10 @@ window.SGIB_DATA = {
       supportsUrgent: true,
       defaultColor: 'ral9005',
       sizeOptions: [
-        { id: '500', label: 'Длина 500 мм', price: 12500 },
-        { id: '600', label: 'Длина 600 мм', price: 14000 },
-        { id: '900', label: 'Длина 900 мм', price: 18500 },
-        { id: '1200', label: 'Длина 1200 мм', price: 21500 }
+        { id: '500', label: 'Длина 500 мм', dims: '90 × 500 × 100 мм', price: 12500 },
+        { id: '600', label: 'Длина 600 мм', dims: '90 × 600 × 100 мм', price: 14000 },
+        { id: '900', label: 'Длина 900 мм', dims: '90 × 900 × 100 мм', price: 18500 },
+        { id: '1200', label: 'Длина 1200 мм', dims: '90 × 1200 × 100 мм', price: 21500 }
       ],
       extraOptions: [
         { id: 'shape', label: 'Форма торцов', values: [{ id: 'rect', label: 'Прямоугольная' }, { id: 'oval', label: 'Овальная' }] },
@@ -412,7 +427,7 @@ window.SGIB_DATA = {
       hasMountingHardware: true,
       defaultColor: 'ral9005',
       extraOptions: [
-        { id: 'side', label: 'Расположение', values: [{ id: 'left', label: 'Левосторонний' }, { id: 'right', label: 'Правосторонний' }] }
+        { id: 'side', label: 'Расположение', values: [{ id: 'left', label: 'Левосторонний' }, { id: 'right', label: 'Правосторонний', mirrorImg: true }] }
       ],
       colorImages: {
         ral9005: 'assets/img/holder1_0.webp',
@@ -449,7 +464,7 @@ window.SGIB_DATA = {
       hasMountingHardware: true,
       defaultColor: 'ral9005',
       extraOptions: [
-        { id: 'side', label: 'Расположение', values: [{ id: 'left', label: 'Левосторонний' }, { id: 'right', label: 'Правосторонний' }] }
+        { id: 'side', label: 'Расположение', values: [{ id: 'left', label: 'Левосторонний' }, { id: 'right', label: 'Правосторонний', mirrorImg: true }] }
       ],
       colorImages: {
         ral9005: 'assets/img/holder2_0.webp',
@@ -566,8 +581,8 @@ window.SGIB_DATA = {
       finishes: [
         { id: 'carbon_powder', label: 'Углеродистая сталь · порошковый муар', price: 8000, days: '14 раб. дн.', usesRal: true },
         { id: 'inox_powder', label: 'Нержавеющая сталь · порошковый муар', price: 10000, days: '14 раб. дн.', usesRal: true, note: 'Подходит для влажных помещений · любой цвет RAL K7' },
-        { id: 'inox_satin', label: 'Нержавеющая сталь · ручное сатинирование', price: 0, priceOnRequest: true, days: '17 раб. дн.', usesRal: false, img: 'assets/img/finish_satin.webp', note: 'Направленная ручная шлифовка · стоимость подтверждается менеджером' },
-        { id: 'inox_matte', label: 'Нержавеющая сталь · матование', price: 0, priceOnRequest: true, days: '14 раб. дн.', usesRal: false, img: 'assets/img/finish_matte.webp', note: 'Мелкозернистая матовая текстура · стоимость подтверждается менеджером' }
+        { id: 'inox_satin', label: 'Нержавеющая сталь · ручное сатинирование', price: 0, priceOnRequest: true, days: '17 раб. дн.', usesRal: false, img: 'assets/img/polka1_satin.webp', note: 'Направленная ручная шлифовка · стоимость подтверждается менеджером' },
+        { id: 'inox_matte', label: 'Нержавеющая сталь · матование', price: 0, priceOnRequest: true, days: '14 раб. дн.', usesRal: false, img: 'assets/img/polka1_matte.webp', note: 'Мелкозернистая матовая текстура · стоимость подтверждается менеджером' }
       ],
       colorImages: {
         ral9005: 'assets/img/polka1_0.webp',
@@ -684,14 +699,14 @@ window.SGIB_DATA = {
       defaultColor: 'ral9005',
       model3d: 'https://3ddd.ru/3dmodels/show/sgib_zhurnalnyi_stol_5_1',
       sizeOptions: [
-        { id: 'd400', label: 'Диаметр Ø400 мм', price: 27000 },
-        { id: 'd600', label: 'Диаметр Ø600 мм', price: 32900 }
+        { id: 'd400', label: 'Диаметр Ø400 мм', dims: '430 × Ø400 мм (11 кг)', price: 27000 },
+        { id: 'd600', label: 'Диаметр Ø600 мм', dims: '430 × Ø600 мм (15 кг)', price: 32900 }
       ],
       finishes: [
         { id: 'carbon_powder', label: 'Углеродистая сталь · порошковый муар', priceAdd: 0, days: '14 раб. дн.', usesRal: true },
         { id: 'inox_powder', label: 'Нержавеющая сталь · порошковый муар', priceAdd: 15000, days: '17 раб. дн.', usesRal: true, note: 'Для влажных зон и террас · любой цвет RAL K7 (+15\u00A0000\u00A0₽)' },
         { id: 'inox_satin', label: 'Нержавеющая сталь · ручное сатинирование', priceAdd: 0, priceOnRequest: true, days: '17 раб. дн.', usesRal: false, img: 'assets/img/stolik5_satin.webp', note: 'Неокрашенная шлифованная нержавеющая сталь · стоимость по запросу' },
-        { id: 'inox_matte', label: 'Нержавеющая сталь · матование', priceAdd: 0, priceOnRequest: true, days: '14 раб. дн.', usesRal: false, img: 'assets/img/finish_matte.webp', note: 'Мелкозернистая матовая текстура · стоимость по запросу' }
+        { id: 'inox_matte', label: 'Нержавеющая сталь · матование', priceAdd: 0, priceOnRequest: true, days: '14 раб. дн.', usesRal: false, img: 'assets/img/stolik5_matte.webp', note: 'Мелкозернистая матовая текстура · стоимость по запросу' }
       ],
       colorImages: {
         ral9005: 'assets/img/stolik5_ral9005.webp',

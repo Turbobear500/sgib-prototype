@@ -2108,7 +2108,10 @@ h1, h2, h3, h4 {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: opacity 200ms var(--ease);
+  transition: opacity 200ms var(--ease), transform 220ms var(--ease-out);
+}
+.pdp-stage img.is-mirrored {
+  transform: scaleX(-1);
 }
 
 .pdp-stage img.is-contain {
