@@ -1738,12 +1738,21 @@
       extraSelections,
       ralId: initialRal,
       customRal: initialCustomRal,
+      customRecolorKey: '',
+      customRecolorUrl: null,
+      customRecolorThumb: null,
       urgent: false,
       activeGallerySrc: '',
       activeCaption: '',
       activeContain: false,
       showingStudioSlot: true
     };
+    let customRecolorReqId = 0;
+
+    function getCurrentMapKey() {
+      const sizeOpt = p.sizeOptions ? p.sizeOptions[pdpState.sizeIdx] : null;
+      return (window.SGIB_RECOLOR && window.SGIB_RECOLOR.getMapKeyForProduct(p.id, sizeOpt && sizeOpt.id)) || null;
+    }
 
     function getStudioImageForCurrentState() {
       const finish = p.finishes ? p.finishes[pdpState.finishIdx] : null;
@@ -1759,11 +1768,90 @@
           const r = DATA.ralColors.find(x => x.id === pdpState.ralId);
           return { src: activeColorImages[pdpState.ralId], caption: `${sizePrefix}${r.code} · ${r.name}` };
         }
+        if (pdpState.ralId === 'custom') {
+          const matched = lookupRalK7(pdpState.customRal);
+          if (matched) {
+            const baseMatch = DATA.ralColors.find(r => r.code === matched.code);
+            if (baseMatch && activeColorImages[baseMatch.id]) {
+              return { src: activeColorImages[baseMatch.id], caption: `${sizePrefix}${baseMatch.code} · ${baseMatch.name}` };
+            }
+            const mk = getCurrentMapKey();
+            const wantedKey = mk ? `${mk}:${matched.hex.toUpperCase()}` : '';
+            const liveUrl = (pdpState.customRecolorKey === wantedKey && pdpState.customRecolorUrl)
+              || (mk && window.SGIB_RECOLOR && window.SGIB_RECOLOR.getCached(mk, matched.hex));
+            if (liveUrl) {
+              return { src: liveUrl, caption: `${sizePrefix}${matched.code} · ${matched.name} (ориентир оттенка)` };
+            }
+          }
+        }
         const defSrc = activeColorImages[p.defaultColor] || p.gallery[0].src;
         const baseCap = sizePrefix ? `${sizePrefix}${p.gallery[0].caption}` : p.gallery[0].caption;
         return { src: defSrc, caption: baseCap };
       }
       return { src: p.gallery[0].src, caption: p.gallery[0].caption };
+    }
+
+    function triggerCustomRecolorIfNeeded() {
+      const finish = p.finishes ? p.finishes[pdpState.finishIdx] : null;
+      const usesRal = finish ? finish.usesRal : true;
+      if (!usesRal || pdpState.ralId !== 'custom' || !window.SGIB_RECOLOR) return;
+      const mk = getCurrentMapKey();
+      if (!mk) return;
+      const matched = lookupRalK7(pdpState.customRal);
+      if (!matched) {
+        pdpState.customRecolorKey = '';
+        pdpState.customRecolorUrl = null;
+        pdpState.customRecolorThumb = null;
+        if (pdpState.showingStudioSlot) {
+          const stCur = getStudioImageForCurrentState();
+          pdpState.activeGallerySrc = stCur.src;
+          pdpState.activeCaption = stCur.caption;
+          updateStageVisuals();
+          renderThumbs();
+        }
+        return;
+      }
+      const baseMatch = DATA.ralColors.find(r => r.code === matched.code);
+      if (baseMatch) {
+        if (pdpState.showingStudioSlot) {
+          const stCur = getStudioImageForCurrentState();
+          pdpState.activeGallerySrc = stCur.src;
+          pdpState.activeCaption = stCur.caption;
+          updateStageVisuals();
+          renderThumbs();
+        }
+        return;
+      }
+      const wantedKey = `${mk}:${matched.hex.toUpperCase()}`;
+      const cachedFull = window.SGIB_RECOLOR.getCached(mk, matched.hex, false);
+      const cachedThumb = window.SGIB_RECOLOR.getCached(mk, matched.hex, true);
+      if (cachedFull) {
+        pdpState.customRecolorKey = wantedKey;
+        pdpState.customRecolorUrl = cachedFull;
+        pdpState.customRecolorThumb = cachedThumb || cachedFull;
+        if (pdpState.showingStudioSlot) {
+          const stCur = getStudioImageForCurrentState();
+          pdpState.activeGallerySrc = stCur.src;
+          pdpState.activeCaption = stCur.caption;
+          updateStageVisuals();
+          renderThumbs();
+        }
+        return;
+      }
+      const reqId = ++customRecolorReqId;
+      window.SGIB_RECOLOR.render(mk, matched.hex).then(url => {
+        if (reqId !== customRecolorReqId || !url) return;
+        pdpState.customRecolorKey = wantedKey;
+        pdpState.customRecolorUrl = url;
+        pdpState.customRecolorThumb = window.SGIB_RECOLOR.getCached(mk, matched.hex, true) || url;
+        if (pdpState.showingStudioSlot && pdpState.ralId === 'custom') {
+          const stCur = getStudioImageForCurrentState();
+          pdpState.activeGallerySrc = stCur.src;
+          pdpState.activeCaption = stCur.caption;
+          updateStageVisuals();
+          renderThumbs();
+        }
+      });
     }
 
     function isMirroredForCurrentState() {
@@ -2156,8 +2244,15 @@
               <span class="field__hint">Металлик и перламутр меняют оттенок в зависимости от освещения и экрана — точный тон сверяйте по физическому вееру SGIB.</span>
             ` : ''}
             ${pdpState.ralId === 'custom' ? `
-              <input class="field__input" type="text" placeholder="Введите 2–3 кода RAL K7 (например: RAL 7032, 7030)" value="${esc(pdpState.customRal)}" id="pdpCustomRal" aria-label="Введите 2–3 кода цвета по каталогу RAL K7" style="margin-top:4px;">
+              <input class="field__input" type="text" placeholder="Введите 2–3 кода RAL K7 (например: RAL 6016, 7032)" value="${esc(pdpState.customRal)}" id="pdpCustomRal" aria-label="Введите 2–3 кода цвета по каталогу RAL K7" style="margin-top:4px;">
               <div id="pdpRalLiveChip"></div>
+              <div class="ral-fan-wrap">
+                <button type="button" class="ral-fan-toggle" id="pdpRalFanBtn" aria-expanded="false" aria-controls="pdpRalFanPanel">
+                  <span>Выбрать из веера RAL K7 (216 цветов)</span>
+                  <span class="ral-fan-toggle__chev" aria-hidden="true">▾</span>
+                </button>
+                <div class="ral-fan-panel" id="pdpRalFanPanel"></div>
+              </div>
               <span class="field__hint">+5 раб. дн. + доплата за закупку порошка (от 1\u00A0500\u00A0₽ на заказ по счёту цеха; по NCS не красим).</span>
             ` : ''}
           </div>
@@ -2233,6 +2328,7 @@
           pdpState.showingStudioSlot = true;
           updateStageVisuals();
           renderThumbs();
+          triggerCustomRecolorIfNeeded();
         }
         renderDynamicControls(`[data-pdp-size="${pdpState.sizeIdx}"]`);
       }));
@@ -2253,7 +2349,11 @@
 
       dynEl.querySelectorAll('[data-pdp-ral]').forEach(b => b.addEventListener('click', () => {
         pdpState.ralId = b.dataset.pdpRal;
-        if (pdpState.ralId === 'custom') pdpState.urgent = false;
+        if (pdpState.ralId === 'custom') {
+          pdpState.urgent = false;
+          const mk = getCurrentMapKey();
+          if (mk && window.SGIB_RECOLOR) window.SGIB_RECOLOR.prepare(mk);
+        }
         if (p.colorImages && pdpState.ralId !== 'custom') {
           state.cardSwatches[p.id] = pdpState.ralId;
         }
@@ -2265,15 +2365,35 @@
         updateStageVisuals();
         renderThumbs();
         renderDynamicControls(`[data-pdp-ral="${pdpState.ralId}"]`);
+        triggerCustomRecolorIfNeeded();
       }));
 
       const custInp = dynEl.querySelector('#pdpCustomRal');
+      const fanBtn = dynEl.querySelector('#pdpRalFanBtn');
+      const fanPanel = dynEl.querySelector('#pdpRalFanPanel');
+      let fanApi = null;
+      if (fanBtn && fanPanel && window.SGIB_RECOLOR) {
+        fanApi = window.SGIB_RECOLOR.mountRalFan(fanBtn, fanPanel, () => pdpState.customRal, pickedCode => {
+          pdpState.customRal = `RAL ${pickedCode}`;
+          if (custInp) {
+            custInp.value = pdpState.customRal;
+            custInp.classList.remove('is-invalid');
+          }
+          pdpState.showingStudioSlot = true;
+          updateCustomRalLiveFeedback();
+          triggerCustomRecolorIfNeeded();
+          updateStageVisuals();
+        });
+      }
       if (custInp) {
         custInp.addEventListener('input', () => {
           pdpState.customRal = custInp.value;
           custInp.classList.remove('is-invalid');
+          pdpState.showingStudioSlot = true;
           updateCustomRalLiveFeedback();
+          triggerCustomRecolorIfNeeded();
           updateStageVisuals();
+          if (fanApi) fanApi.refresh();
         });
         updateCustomRalLiveFeedback();
       }
@@ -2312,6 +2432,14 @@
         if (pr.urgentEffective) optsList.push('Срок: Срочно 7 раб. дн. (+30%)');
 
         const studioForCart = getStudioImageForCurrentState();
+        let cartImgSrc = studioForCart.src;
+        if (pr.isCustomRal) {
+          const mCart = lookupRalK7(pdpState.customRal);
+          const mkCart = getCurrentMapKey();
+          const tCached = mCart && mkCart && window.SGIB_RECOLOR && window.SGIB_RECOLOR.getCached(mkCart, mCart.hex, true);
+          if (tCached) cartImgSrc = tCached;
+          else if (cartImgSrc.startsWith('data:')) cartImgSrc = (p.colorImages && p.colorImages[p.defaultColor]) || p.gallery[0].src;
+        }
         const extraKey = (p.extraOptions || []).map(g => `${g.id}${pdpState.extraSelections[g.id] || 0}`).join('-');
         const ralNormKey = pr.isCustomRal ? normalizeCustomRalKey(pdpState.customRal) : '';
         const colorKey = pr.usesRal
@@ -2328,7 +2456,7 @@
           orderExtra: pr.orderExtra,
           customRalKey: ralNormKey,
           qty: 1,
-          img: studioForCart.src,
+          img: cartImgSrc,
           options: optsList
         });
       });
@@ -2344,6 +2472,7 @@
     updateStageVisuals();
     renderThumbs();
     renderDynamicControls();
+    triggerCustomRecolorIfNeeded();
   }
 
   function viewDesigners() {

@@ -341,7 +341,13 @@
     else if (st.finish === 'matte') previewImg = 'assets/img/v3_matte.webp';
     else if (st.finish === 'titanium') previewImg = 'assets/img/v3_titanium.webp';
     else if (st.finish === 'ral_custom') {
-      previewImg = 'assets/img/v3_ral9005.webp';
+      const baseMatch = customMatch && window.SGIB_DATA.ralColors.find(r => r.code === customMatch.code);
+      if (baseMatch && pV3.colorImages && pV3.colorImages[baseMatch.id]) {
+        previewImg = pV3.colorImages[baseMatch.id];
+      } else {
+        const cachedThumb = customMatch && window.SGIB_RECOLOR && window.SGIB_RECOLOR.getCached('v3', customMatch.hex, true);
+        previewImg = cachedThumb || 'assets/img/v3_ral9005.webp';
+      }
       thumbChipHex = customMatch ? customMatch.hex : 'conic';
     }
 
@@ -991,6 +997,22 @@
         });
       });
 
+      // Live recolor preview thumbnail in Summary when Custom RAL K7 matches a code
+      if (isCustomRal && res.customMatch && window.SGIB_RECOLOR) {
+        const isBase = window.SGIB_DATA.ralColors.some(r => r.code === res.customMatch.code);
+        const alreadyCached = window.SGIB_RECOLOR.getCached('v3', res.customMatch.hex, true);
+        if (!isBase && !alreadyCached) {
+          const wantedHex = res.customMatch.hex;
+          window.SGIB_RECOLOR.render('v3', wantedHex, { thumb: true }).then(thumbUrl => {
+            if (!thumbUrl || state.finish !== 'ral_custom') return;
+            const curM = lookupRalK7(state.customRal);
+            if (!curM || curM.hex !== wantedHex) return;
+            const imgEl = summaryCol.querySelector('.calc-summary__thumb img');
+            if (imgEl) imgEl.src = thumbUrl;
+          });
+        }
+      }
+
       updateMobileCalcBar(res);
     }
 
@@ -1175,12 +1197,19 @@
           ` : ''}
 
           ${res.finish.isCustomRal ? `
-            <label class="field">
-              <span class="field__label">Укажите 2–3 подходящих номера по каталогу RAL K7 (по NCS не красим) *</span>
-              <input class="field__input" type="text" placeholder="Например: RAL 7032, RAL 7030, RAL 7044" value="${esc(state.customRal)}" data-field="customRal">
+            <div class="field">
+              <label for="calcCustomRalInput" class="field__label">Укажите 2–3 подходящих номера по каталогу RAL K7 (по NCS не красим) *</label>
+              <input id="calcCustomRalInput" class="field__input" type="text" placeholder="Например: RAL 6016, RAL 7032" value="${esc(state.customRal)}" data-field="customRal">
               <div id="calcRalLiveChip"></div>
+              <div class="ral-fan-wrap">
+                <button type="button" class="ral-fan-toggle" id="calcRalFanBtn" aria-expanded="false" aria-controls="calcRalFanPanel">
+                  <span>Выбрать из веера RAL K7 (216 цветов)</span>
+                  <span class="ral-fan-toggle__chev" aria-hidden="true">▾</span>
+                </button>
+                <div class="ral-fan-panel" id="calcRalFanPanel"></div>
+              </div>
               <span class="field__hint">Покрасочный цех закупает порошок под заказ (+5 раб. дн., доплата от 1\u00A0500\u00A0₽ на весь объём заказа по счёту цеха).</span>
-            </label>
+            </div>
           ` : ''}
         </div>
 
@@ -1275,6 +1304,9 @@
       formCol.querySelectorAll('[data-finish]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.finish = btn.dataset.finish;
+          if (state.finish === 'ral_custom' && window.SGIB_RECOLOR) {
+            window.SGIB_RECOLOR.prepare('v3');
+          }
           if (!FINISHES[state.finish].urgentAllowed) state.urgent = false;
           renderForm(`[data-finish="${state.finish}"]`);
           renderSummary();
@@ -1288,6 +1320,24 @@
           renderSummary();
         });
       });
+
+      const calcFanBtn = formCol.querySelector('#calcRalFanBtn');
+      const calcFanPanel = formCol.querySelector('#calcRalFanPanel');
+      const calcCustInp = formCol.querySelector('#calcCustomRalInput');
+      if (calcFanBtn && calcFanPanel && window.SGIB_RECOLOR) {
+        const calcFanApi = window.SGIB_RECOLOR.mountRalFan(calcFanBtn, calcFanPanel, () => state.customRal, pickedCode => {
+          state.customRal = `RAL ${pickedCode}`;
+          if (calcCustInp) {
+            calcCustInp.value = state.customRal;
+            calcCustInp.classList.remove('is-invalid');
+          }
+          updateCustomChipInForm();
+          renderSummary();
+        });
+        if (calcCustInp) {
+          calcCustInp.addEventListener('input', () => calcFanApi.refresh());
+        }
+      }
 
       updateCustomChipInForm();
 
